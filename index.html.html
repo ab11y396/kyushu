@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 九州 5 天 4 夜終極作戰 V5</title>
+  <style>
+    /* =========================================================
+       1. 多層次色階設計系統（Rich Multi-Tone Palette）
+       ========================================================= */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+
+      /* 動態 3 階主題色（隨 6 天分頁切換由 JS 更新） */
+      --theme-deep: #312e81;
+      --theme-dark: #4f46e5;
+      --theme-mid: #7c3aed;
+      --theme-soft: #eef2ff;
+      --theme-border: #c7d2fe;
+
+      /* 分級防呆色階 */
+      --red-dark: #9f1239;
+      --red-mid: #e11d48;
+      --red-soft: #fff1f2;
+      --red-border: #fecdd3;
+
+      --amber-dark: #92400e;
+      --amber-mid: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --sky-dark: #075985;
+      --sky-mid: #0ea5e9;
+      --sky-soft: #f0f9ff;
+      --sky-border: #bae6fd;
+
+      --emerald-dark: #065f46;
+      --emerald-mid: #10b981;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, var(--theme-soft) 0%, var(--bg-page) 260px);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background 0.3s ease;
+    }
+
+    /* 主容器：底部預留 76px 避免手機工具列與 Netlify 標籤遮擋 */
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 0 12px 76px 12px;
+      min-height: 100vh;
+    }
+
+    /* =========================================================
+       2. 頂部多階漸層 Header（上下雙層結構，標題 100% 不截斷）
+       ========================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      margin: 0 -12px 12px -12px;
+      padding: 12px 14px 12px 14px;
+      background: linear-gradient(135deg, var(--theme-deep) 0%, var(--theme-dark) 52%, var(--theme-mid) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+      transition: background 0.3s ease;
+    }
+
+    .header-layer-1 {
+      width: 100%;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      width: 100%;
+      white-space: normal;
+      word-break: keep-all;
+    }
+
+    .app-subtitle {
+      margin: 0;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 500;
+    }
+
+    .header-layer-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .quick-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .quick-pill.sop-glow {
+      border: 1.5px solid #fde047;
+      background: rgba(250, 204, 21, 0.22);
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.35);
+    }
+
+    .quick-pill:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* =========================================================
+       3. 6 天專屬色階分頁籤
+       ========================================================= */
+    .day-tabs-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0 -12px 12px -12px;
+      padding: 2px 12px 4px 12px;
+    }
+    .day-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .day-tabs {
+      display: inline-flex;
+      gap: 8px;
+      min-width: 100%;
+    }
+
+    .day-tab {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-sub);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .day-tab.active {
+      color: #ffffff;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--theme-deep), var(--theme-dark), var(--theme-mid));
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      transform: translateY(-1px);
+    }
+
+    /* =========================================================
+       4. 即時匯率與當日花費儀表板（JPY ⇄ TWD）
+       ========================================================= */
+    .dashboard-card {
+      background: #ffffff;
+      border: 1.5px solid var(--theme-border);
+      border-left: 6px solid var(--theme-dark);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .dash-theme-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--theme-deep);
+    }
+
+    .fx-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--theme-soft);
+      border: 1px solid var(--theme-border);
+      border-radius: 999px;
+      padding: 3px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--theme-deep);
+    }
+
+    .fx-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--theme-dark);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .fx-btn:active { transform: scale(0.92); }
+
+    .fx-input {
+      width: 54px;
+      border: 1px solid var(--theme-border);
+      border-radius: 6px;
+      padding: 2px 4px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--theme-deep);
+      background: #ffffff;
+      font-family: inherit;
+    }
+
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .budget-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+    }
+
+    .budget-box.highlight {
+      background: var(--theme-soft);
+      border-color: var(--theme-border);
+    }
+
+    .budget-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .budget-jpy {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .budget-twd {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--theme-deep);
+    }
+
+    /* =========================================================
+       5. 車票色標圖例 ＆ 9 種車票漸層膠囊系統
+       ========================================================= */
+    .ticket-legend {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ticket-legend summary {
+      list-style: none;
+      padding: 9px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ticket-legend summary::-webkit-details-marker { display: none; }
+
+    .legend-grid {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ticket-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+      white-space: nowrap;
+    }
+
+    /* 9 種專屬漸層車票色階 */
+    .tk-ic         { background: linear-gradient(135deg, #0284c7, #06b6d4); } /* 藍青漸層 */
+    .tk-jr         { background: linear-gradient(135deg, #047857, #10b981); } /* 翠綠漸層 */
+    .tk-no-sanyo   { background: linear-gradient(135deg, #b91c1c, #ef4444); border: 1px solid #fecaca; } /* 鮮紅警告 */
+    .tk-nishitetsu { background: linear-gradient(135deg, #4f46e5, #9333ea); } /* 靛紫漸層 */
+    .tk-cash       { background: linear-gradient(135deg, #d97706, #f59e0b); } /* 琥珀橘漸層 */
+    .tk-klook      { background: linear-gradient(135deg, #be123c, #f43f5e); } /* 玫瑰紅漸層 */
+    .tk-shuttle    { background: linear-gradient(135deg, #0d9488, #2dd4bf); } /* 湖水綠漸層 */
+    .tk-flight     { background: linear-gradient(135deg, #1e3a8a, #2563eb); } /* 深空藍漸層 */
+    .tk-walk       { background: linear-gradient(135deg, #475569, #64748b); } /* 冷灰漸層 */
+
+    /* =========================================================
+       6. 行程卡片與分級防呆提醒框
+       ========================================================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--theme-dark);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-top-tickets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .ticket-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .card-cost-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--theme-soft);
+      color: var(--theme-deep);
+      border: 1px solid var(--theme-border);
+      white-space: nowrap;
+    }
+
+    .time-nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0f172a, #334155);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .duration-tag {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--theme-soft);
+      color: var(--theme-deep);
+      border: 1px solid var(--theme-border);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .time-editor-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      flex-wrap: wrap;
+    }
+
+    .time-editor-label {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .time-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #ffffff;
+      font-family: inherit;
+    }
+
+    .stop-location {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 3px 0;
+    }
+
+    .stop-activity {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      margin: 0 0 8px 0;
+      font-weight: 500;
+    }
+
+    .stop-transport-detail {
+      font-size: 0.78rem;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      margin-bottom: 9px;
+      font-weight: 600;
+    }
+
+    /* 分級防呆提醒框 */
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      margin-top: 6px;
+    }
+
+    .alert-box.red {
+      background: var(--red-soft);
+      border: 1.5px solid var(--red-border);
+      border-left: 4px solid var(--red-mid);
+      color: var(--red-dark);
+    }
+
+    .alert-box.amber {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
+      border-left: 4px solid var(--amber-mid);
+      color: var(--amber-dark);
+    }
+
+    .alert-box.sky {
+      background: var(--sky-soft);
+      border: 1.5px solid var(--sky-border);
+      border-left: 4px solid var(--sky-mid);
+      color: var(--sky-dark);
+    }
+
+    .alert-box.emerald {
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      border-left: 4px solid var(--emerald-mid);
+      color: var(--emerald-dark);
+    }
+
+    .alert-title {
+      font-weight: 800;
+      margin-bottom: 2px;
+      display: block;
+    }
+
+    .jump-sop-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+    }
+
+    /* =========================================================
+       7. 行前準備分頁（清單、進度條、表格、可收合 SOP）
+       ========================================================= */
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--theme-deep);
+      margin: 0 0 10px 0;
+    }
+
+    .progress-wrap {
+      background: #ffffff;
+      border: 1.5px solid var(--theme-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--theme-deep);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--theme-deep), var(--theme-mid));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .check-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--theme-dark);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text {
+      font-size: 0.85rem;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .check-item.checked .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+      min-width: 440px;
+    }
+
+    .info-table th, .info-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .info-table th {
+      background: var(--theme-soft);
+      color: var(--theme-deep);
+      font-weight: 800;
+    }
+
+    .collapsible-sop {
+      margin-bottom: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--theme-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .collapsible-sop summary {
+      list-style: none;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--theme-deep);
+      background: var(--theme-soft);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .collapsible-sop summary::-webkit-details-marker { display: none; }
+
+    .sop-body {
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      color: var(--text-sub);
+    }
+
+    .sop-flow {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.79rem;
+      line-height: 1.6;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .sop-list {
+      margin: 6px 0 0 0;
+      padding-left: 18px;
+    }
+    .sop-list li { margin-bottom: 5px; }
+
+    /* =========================================================
+       8. 底部靜態列
+       ========================================================= */
+    .static-footer {
+      position: static;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-subtle {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       9. 三大彈出式抽屜（嚴格防遮擋 CSS 規範）
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      background: #ffffff;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-header {
+      flex-shrink: 0;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #0f172a, var(--theme-deep));
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 嚴格防遮擋：flex-shrink: 0, flex-wrap: wrap, height: auto, overflow: visible */
+    .modal-subtabs {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      height: auto;
+      overflow: visible;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .subtab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 14px;
+      line-height: 1.35;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: linear-gradient(135deg, var(--theme-deep), var(--theme-dark));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      padding: 14px 16px 28px 16px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    /* =========================================================
+       10. 【V5 重點升級】高度視覺化 SOP 流程圖組件
+       ========================================================= */
+    .sop-stage-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 16px 0 10px 0;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--theme-soft), #ffffff);
+      border-left: 4px solid var(--theme-dark);
+      color: var(--theme-deep);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    /* 頂部 KPI 卡片群組 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: linear-gradient(135deg, #f8fafc, #ffffff);
+      border: 1.5px solid var(--border-subtle);
+      border-top: 3px solid var(--theme-dark);
+      border-radius: 12px;
+      padding: 9px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.accent {
+      background: var(--theme-soft);
+      border-color: var(--theme-border);
+    }
+
+    .kpi-card.warn {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      border-top-color: var(--red-mid);
+    }
+
+    .kpi-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .kpi-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    /* 直向視覺步驟流程圖 */
+    .flow-timeline {
+      position: relative;
+      padding-left: 20px;
+      margin: 10px 0 14px 0;
+    }
+
+    .flow-timeline::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      border-left: 2px dashed #cbd5e1;
+    }
+
+    .flow-step {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .flow-step:last-child { margin-bottom: 0; }
+
+    .step-badge {
+      position: absolute;
+      left: -20px;
+      top: 10px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--theme-deep), var(--theme-dark));
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+      z-index: 2;
+    }
+
+    .step-badge.red { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    .step-badge.green { background: linear-gradient(135deg, #047857, #10b981); }
+
+    .step-card {
+      margin-left: 12px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-card.done {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      opacity: 0.8;
+    }
+
+    .step-card.danger {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+    }
+
+    .step-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .step-head input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--theme-dark);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .step-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .step-card.done .step-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .step-desc {
+      margin: 5px 0 0 26px;
+      font-size: 0.81rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* 決策分流雙卡（綠燈/紅燈、綠線/紅線） */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .branch-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.81rem;
+    }
+
+    .branch-card.green {
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      color: var(--emerald-dark);
+    }
+
+    .branch-card.red {
+      background: var(--red-soft);
+      border: 1.5px solid var(--red-border);
+      color: var(--red-dark);
+    }
+
+    /* 橫向倒數／通關流程條 */
+    .strip-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .strip-node {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .strip-node.hot {
+      background: #e11d48;
+      border-color: #fda4af;
+    }
+
+    /* 台灣入境限額視覺化卡片 */
+    .limit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin: 10px 0 14px 0;
+    }
+
+    .limit-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-subtle);
+      border-left: 5px solid var(--theme-dark);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .limit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .limit-cat {
+      font-weight: 800;
+      color: var(--text-main);
+      font-size: 0.88rem;
+    }
+
+    .limit-num {
+      background: var(--theme-soft);
+      color: var(--theme-deep);
+      border: 1px solid var(--theme-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    /* 覓食、優惠券、指認卡樣式 */
+    .food-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--theme-dark);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .food-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .food-name {
+      font-weight: 800;
+      color: var(--text-main);
+      font-size: 0.92rem;
+    }
+
+    .food-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .point-card {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .point-card:active {
+      transform: scale(0.98);
+      border-color: #38bdf8;
+    }
+
+    .point-card-jp {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .point-card-en {
+      font-size: 0.9rem;
+      color: #7dd3fc;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .point-card-zh {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fullscreen-card {
+      width: 94%;
+      max-width: 560px;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 28px 22px;
+      margin: auto;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border: 3px solid #38bdf8;
+    }
+
+    .fullscreen-jp {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.35;
+      margin-bottom: 14px;
+    }
+
+    .fullscreen-en {
+      font-size: 1.25rem;
+      color: #7dd3fc;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .fullscreen-zh {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .sos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sos-link {
+      display: block;
+      text-decoration: none;
+      background: var(--red-soft);
+      border: 1.5px solid var(--red-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      color: var(--red-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .sos-num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .coupon-item {
+      background: #f8fafc;
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--theme-dark);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+
+    .confirm-box {
+      width: 90%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      margin: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-danger {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--red-mid);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* =========================================================
+       11. 電腦寬版響應式（>= 768px）
+       ========================================================= */
+    @media (min-width: 768px) {
+      .app-container {
+        max-width: 980px;
+        padding: 0 24px 76px 24px;
+      }
+
+      .app-header {
+        margin: 0 -24px 14px -24px;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .header-layer-1 {
+        margin-bottom: 0;
+        flex: 1;
+      }
+
+      .header-layer-2 {
+        grid-template-columns: repeat(4, auto);
+        gap: 8px;
+      }
+
+      .quick-pill {
+        padding: 8px 13px;
+      }
+
+      .budget-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .branch-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .cards-grid.two-col {
+        grid-template-columns: repeat(2, 1fr);
+        align-items: start;
+      }
+
+      .modal-backdrop {
+        align-items: center;
+      }
+
+      .modal-sheet {
+        border-radius: 20px;
+        max-height: 86vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ===== 上下雙層多階漸層 Header ===== -->
+    <header class="app-header">
+      <div class="header-layer-1">
+        <h1 class="app-title">2026 九州 5 天 4 夜終極作戰 V5</h1>
+        <p class="app-subtitle">12/17–12/21｜桃園二航廈 ⇄ 福岡｜スタープラチナ姪浜（含洗烘衣機）</p>
+      </div>
+      <div class="header-layer-2">
+        <a
+          class="quick-pill"
+          href="https://www.google.com/maps/search/?api=1&query=%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%83%81%E3%83%8A%E5%A7%AA%E6%B5%9C"
+          target="_blank"
+          rel="noopener noreferrer"
+        >🏨 回飯店導航</a>
+        <button type="button" class="quick-pill" onclick="openModal('foodModal')">🍜 覓食/逛街速查</button>
+        <button type="button" class="quick-pill sop-glow" onclick="openSopTab('tax')">🧾 4 大核心 SOP</button>
+        <button type="button" class="quick-pill" onclick="openModal('sosModal')">🆘 優惠/緊急/指認</button>
+      </div>
+    </header>
+
+    <!-- ===== 6 天專屬色階分頁籤 ===== -->
+    <nav class="day-tabs-wrap" aria-label="行程天數切換">
+      <div class="day-tabs" id="dayTabs"></div>
+    </nav>
+
+    <!-- ===== 即時匯率與當日花費儀表板 ===== -->
+    <section class="dashboard-card" id="dashboardCard"></section>
+
+    <!-- ===== 主內容區 ===== -->
+    <main id="mainContent"></main>
+
+    <!-- ===== 底部靜態操作列 ===== -->
+    <footer class="static-footer">
+      <span>V5 攻略、SOP 步驟勾選、匯率與自訂時間皆自動存於本機</span>
+      <button type="button" class="btn-subtle" onclick="openModal('confirmModal')">↺ 重置勾選與時間</button>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       Modal 1：🍜 覓食／逛街速查（3 子分頁）
+       ========================================================= -->
+  <div class="modal-backdrop" id="foodModal" onclick="backdropClose(event, 'foodModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">🍜 九州必吃・宵夜・麥當勞・唐吉・服飾速查</h3>
+        <button type="button" class="modal-close" onclick="closeModal('foodModal')">✕</button>
+      </div>
+      <div class="modal-subtabs" id="foodSubtabs"></div>
+      <div class="modal-body" id="foodModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Modal 2：🧾 4 大核心 SOP 視覺化流程圖（4 子分頁）
+       ========================================================= -->
+  <div class="modal-backdrop" id="sopModal" onclick="backdropClose(event, 'sopModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">🧾 退稅 · JR PASS · 機場通關 4 大核心 SOP</h3>
+        <button type="button" class="modal-close" onclick="closeModal('sopModal')">✕</button>
+      </div>
+      <div class="modal-subtabs" id="sopSubtabs"></div>
+      <div class="modal-body" id="sopModalBody"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       Modal 3：🆘 優惠券 / 緊急電話 / 可放大日語指認卡（3 子分頁）
+       ========================================================= -->
+  <div class="modal-backdrop" id="sosModal" onclick="backdropClose(event, 'sosModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">🆘 優惠券・緊急聯絡・日語指認卡</h3>
+        <button type="button" class="modal-close" onclick="closeModal('sosModal')">✕</button>
+      </div>
+      <div class="modal-subtabs" id="sosSubtabs"></div>
+      <div class="modal-body" id="sosModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== 全螢幕放大指認卡 Modal ===== -->
+  <div class="modal-backdrop" id="pointZoomModal" onclick="backdropClose(event, 'pointZoomModal')">
+    <div class="fullscreen-card" id="pointZoomContent"></div>
+  </div>
+
+  <!-- ===== 自訂確認重置視窗（無原生 confirm） ===== -->
+  <div class="modal-backdrop" id="confirmModal" onclick="backdropClose(event, 'confirmModal')">
+    <div class="confirm-box">
+      <h4 style="margin:0 0 8px 0;font-size:1rem;">重置所有自訂紀錄？</h4>
+      <p style="margin:0;font-size:0.84rem;color:#475569;">這會清除 12/16 採買勾選、4 大 SOP 流程勾選、自訂行程時間並將匯率重設為 0.215。</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn-subtle" onclick="closeModal('confirmModal')">取消</button>
+        <button type="button" class="btn-danger" onclick="executeReset()">確認重置</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. 儲存鍵與常數設定
+       ========================================================= */
+    const KEY_CHECKS = 'kyushu2026_v5_checks';
+    const KEY_TIMES  = 'kyushu2026_v5_times';
+    const KEY_RATE   = 'kyushu2026_v5_rate';
+
+    const DEFAULT_RATE = 0.215;
+    const JR_PASS_JPY = 14000;
+    const KLOOK_TWD   = 1909;
+
+    /* =========================================================
+       2. 6 天專屬 3 階色系與行程摘要定義
+       ========================================================= */
+    const TABS = [
+      {
+        id: 'prep', label: '12/16 行前',
+        deep: '#312e81', dark: '#4f46e5', mid: '#7c3aed', soft: '#eef2ff', border: '#c7d2fe',
+        theme: '行前準備｜洗烘精簡打包・5 大備藥・JR PASS 官網購票'
+      },
+      {
+        id: 'd1', label: '12/17 D1',
+        deep: '#7c2d12', dark: '#c2410c', mid: '#ea580c', soft: '#fff7ed', border: '#fed7aa',
+        theme: 'Day 1｜桃園二航廈 ➔ 福岡國際線 ➔ 姪浜入住'
+      },
+      {
+        id: 'd2', label: '12/18 D2',
+        deep: '#064e3b', dark: '#047857', mid: '#10b981', soft: '#ecfdf5', border: '#a7f3d0',
+        theme: 'Day 2｜麥當勞早餐 ➔ KLOOK 宮崎 ➔ 博多/唐吉訶德'
+      },
+      {
+        id: 'd3', label: '12/19 D3',
+        deep: '#0c4a6e', dark: '#0369a1', mid: '#0284c7', soft: '#f0f9ff', border: '#bae6fd',
+        theme: 'Day 3｜【JR PASS D1】門司港・唐戶・小倉城 ➔ 博多逛衣'
+      },
+      {
+        id: 'd4', label: '12/20 D4',
+        deep: '#7f1d1d', dark: '#b91c1c', mid: '#dc2626', soft: '#fff1f2', border: '#fecdd3',
+        theme: 'Day 4｜【JR PASS D2】熊本一日遊 ➔ 博多順向 4 段＋唐吉'
+      },
+      {
+        id: 'd5', label: '12/21 D5',
+        deep: '#581c87', dark: '#7e22ce', mid: '#a855f7', soft: '#faf5ff', border: '#e9d5ff',
+        theme: 'Day 5｜天神麥當勞・逛衣服・太宰府 ➔ 福岡機場返台'
+      }
+    ];
+
+    /* =========================================================
+       3. 9 種車票種類漸層徽章系統
+       ========================================================= */
+    const TICKET_TYPES = {
+      ic:         { cls: 'tk-ic',         label: '💳 刷 IC 卡（地鐵）' },
+      jr:         { cls: 'tk-jr',         label: '🚅 北九州 JR PASS（免費）' },
+      no_sanyo:   { cls: 'tk-no-sanyo',   label: '🚫 禁搭山陽新幹線' },
+      nishitetsu: { cls: 'tk-nishitetsu', label: '🚃 西鐵電車（刷 IC 卡）' },
+      cash:       { cls: 'tk-cash',       label: '💵 現金購票／市電渡輪' },
+      klook:      { cls: 'tk-klook',      label: '🚌 KLOOK 專車（已付）' },
+      shuttle:    { cls: 'tk-shuttle',    label: '🚐 免費接駁巴士' },
+      flight:     { cls: 'tk-flight',     label: '✈️ 國際線班機（已含）' },
+      walk:       { cls: 'tk-walk',       label: '🚶 步行' }
+    };
+
+    /* =========================================================
+       4. 12/16 行前準備清單資料（V5 完全版）
+       ========================================================= */
+    const PREP_CHECKLISTS = [
+      {
+        title: '🛒 超市／賣場採買清單（住處含洗烘衣機精簡版）',
+        items: [
+          { id: 'v5_bag', text: '透明可密封夾鏈袋（20×20cm 以下）', sub: '集中裝隨身液體（每人限 1 袋 ≤1L），及每顆行動電源單獨裝袋防短路' },
+          { id: 'v5_bottle', text: '100ml 以下分裝空瓶', sub: '安檢看容器標示容量而非剩餘量' },
+          { id: 'v5_pod', text: '旅行用洗衣球或小包洗衣精（3~4 顆）', sub: '放托運行李箱最省事；隨身須 ≤100ml 並裝 1L 夾鏈袋' },
+          { id: 'v5_eco', text: '可折疊環保購物袋（2~3 個）＋ 空水壺／折疊杯', sub: '日本購物袋收費且街頭垃圾桶少；空水壺過安檢後裝水' },
+          { id: 'v5_tag', text: '行李束帶與顯眼吊牌', sub: '領行李快速辨識防拿錯' },
+          { id: 'v5_moist', text: '冬季保濕與衛生用品', sub: '護唇膏、護手霜、保濕乳液、面膜、口罩、衛生紙、濕紙巾、牙刷牙膏（大條須托運）、洗面卸妝' },
+          { id: 'v5_warm', text: '暖暖包（少量 5~10 片即可）', sub: '日本超商與藥妝店皆容易補貨，免扛過量' },
+          { id: 'v5_under', text: '免買大量日拋內褲（僅備 1~2 件應急）', sub: '住處有洗烘衣機，帶 2–3 天衣物輪流洗烘，預留 30% 以上空箱' }
+        ]
+      },
+      {
+        title: '📱 出發前必辦 5 項設定 ＋ OTP 防呆紅線',
+        items: [
+          { id: 'v5_esim', text: '① 日本上網 eSIM（台灣先安裝測試）', sub: '確認手機支援型號' },
+          { id: 'v5_ins', text: '② 海外旅平險 ＋ 突發疾病醫療險（含不便險）', sub: '保單與客服電話截圖備用' },
+          { id: 'v5_ic', text: '③ 交通 IC 卡（iPhone 錢包新增 Suica 儲值）', sub: 'Welcome Suica 免押金效期 28 天；一般 Suica 押金 ¥500，現金儲值上限 ¥20,000' },
+          { id: 'v5_vjw', text: '④ Visit Japan Web（VJW）預先登錄並截圖 QR', sub: '填妥入境審查與海關申報' },
+          { id: 'v5_app', text: '⑤ 導航與轉乘 App 就緒', sub: 'Google Maps、乗換案内 NAVITIME（精準查時刻與月台）、Japan Travel' },
+          { id: 'v5_otp', text: '🚨 信用卡海外退稅 OTP 收訊準備（今晚必做）', sub: '確認台灣原門號已開通海外收簡訊（到日本只關行動數據、勿接聽來電），或開通網銀 App 推播／Email 認證' }
+        ]
+      },
+      {
+        title: '🎒 12/17 出發前重要物品最後檢核',
+        items: [
+          { id: 'v5_doc', text: '證件與憑證全數備齊', sub: '護照正本（效期 6 個月以上）、電子機票、飯店英文確認單、旅平險、VJW QR、KLOOK 憑證（KHN812970）' },
+          { id: 'v5_jrdoc', text: 'JR PASS 英文電子票（e-Ticket）＋ 原付款實體信用卡', sub: '缺一不可，嚴禁只拿通知信內文或無實體卡的虛擬卡' },
+          { id: 'v5_bat', text: '金流分離與隨身電池紅線', sub: '實體卡（已綁手機支付）與日圓現鈔分離；行動電源（最多 2 顆、單獨夾鏈袋、有 Wh/mAh+V 標示）與藍牙耳機全在隨身包' }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       5. 每日行程完整資料（V5 最新整併版）
+       ========================================================= */
+    const ITINERARIES = {
+      d1: [
+        {
+          id: 'd1_1', start: '16:25', end: '19:35',
+          tickets: ['flight'],
+          location: '桃園機場第二航廈 ➔ 福岡機場國際線',
+          activity: '搭機飛往福岡國際線',
+          transport: '國際線班機（13:25–14:25 抵達桃園二航廈報到）',
+          transJpy: 0, actJpy: 0, costNote: '機票已含',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜機上電池規定',
+          alertText: '航程中行動電源不可放頭頂置物櫃，請放腳邊可視處，全程禁止使用與禁止充電。',
+          mapQuery: '桃園國際機場第二航廈'
+        },
+        {
+          id: 'd1_2', start: '19:35', end: '20:30',
+          tickets: ['walk'],
+          location: '福岡機場國際線',
+          activity: '入境審查、領行李、海關檢查',
+          transport: '步行通關',
+          transJpy: 0, actJpy: 0, costNote: '¥0',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜開通 eSIM 與生成免稅 QR',
+          alertText: '護照貼上「上陸許可證」後，關閉台灣門號行動數據、開啟 eSIM 與數據漫遊，立刻登入 VJW 掃貼紙生成「免稅 QR Code」（結帳須現場連網，截圖無效）。嚴禁攜帶肉類、蛋類、生鮮蔬果種子。',
+          mapQuery: '福岡空港 国際線旅客ターミナル'
+        },
+        {
+          id: 'd1_3', start: '20:30', end: '21:15',
+          tickets: ['shuttle', 'ic'],
+          location: '福岡機場國際線 1F ➔ 姪浜站',
+          activity: '免費雙節接駁巴士轉乘地下鐵空港線直達姪浜',
+          transport: '① 國際線 1F 室內巴士轉運站「藍色 1 號站牌」搭免費接駁車至國內線（10–15 分） ② 下至 B2 搭地鐵空港線往「姪浜／筑前前原／唐津」方向（25–27 分，13 站）',
+          transJpy: 340, actJpy: 0, costNote: '接駁免費 + 地鐵 ¥340',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜勿坐過頭進 JR 筑肥線',
+          alertText: '兩航廈間隔著跑道無法步行，請認明「藍色 1 號站牌」；地鐵刷 IC 卡（¥340，勿用 JR PASS），抵達「姪浜站」務必下車，切勿坐過頭進入 JR 筑肥線。',
+          mapQuery: '姪浜駅'
+        },
+        {
+          id: 'd1_4', start: '21:30', end: '22:30',
+          tickets: ['walk'],
+          location: 'スタープラチナ姪浜 ＋ SUNNY 姪濱店',
+          activity: '入住登記 ＋ 24H 超市買宵夜／隔日早餐',
+          transport: '步行',
+          transJpy: 0, actJpy: 1500, costNote: '約 ¥1,000–2,000',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜大額現金與明早出門',
+          alertText: '大額日圓備用金鎖進飯店保險箱或上鎖行李箱；今晚早點休息（明早 07:05 須出門）。宵夜也可點上方「🍜 覓食/逛街速查」。',
+          mapQuery: 'スタープラチナ姪浜'
+        }
+      ],
+      d2: [
+        {
+          id: 'd2_1', start: '07:05', end: '07:45',
+          tickets: ['ic'],
+          location: '姪浜 ➔ 博多筑紫口（麥當勞早餐 ＋ 集合報到）',
+          activity: '早鳥早餐外帶 ＋ 07:50 集合 / 08:00 準時發車',
+          transport: '地鐵空港線「姪浜 ➔ 博多」（刷 IC 卡）',
+          transJpy: 300, actJpy: 600, costNote: '地鐵 ¥300｜餐約 ¥500–700',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜首選筑紫口麥當勞・07:45 前抵集合點',
+          alertText: '首選「麥當勞博多築紫口店」（博多站東 2-1-1 B1F，06:30 開，步 5 分）或「巴士總站店」（06:00 開），點豬肉滿福堡（無牛）外帶；07:45 前必抵筑紫口 LAWSON 福岡東方飯店店，遲到不退費！',
+          mapQuery: 'マクドナルド 博多筑紫口店'
+        },
+        {
+          id: 'd2_2', start: '08:00', end: '18:00',
+          tickets: ['klook'],
+          location: '宮崎（上色見熊野座神社、千穗之家、高千穗峽、天岩戶神社 & 天安河原）',
+          activity: 'KLOOK 宮崎一日遊（憑證 KHN812970，已改雞肉餐）',
+          transport: 'KLOOK 專車接送',
+          transJpy: 0, actJpy: 1000, costNote: '團費已付 NT$1,909｜零食 ¥500–1,500',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜山區保暖與接駁',
+          alertText: '12 月山區峽谷氣溫低且多階梯，穿防風外套與防滑鞋；12:40 高千穗峽結束後由導遊安排接駁車回停車場。',
+          mapQuery: '高千穂峡'
+        },
+        {
+          id: 'd2_3', start: '18:00', end: '19:15',
+          tickets: ['walk'],
+          location: 'LOPIA 博多站店（Yodobashi 4F）',
+          activity: '平價超市買草莓、熟食、巨無霸壽司',
+          transport: '步行約 3 分鐘',
+          transJpy: 0, actJpy: 2500, costNote: '約 ¥1,500–3,500',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜20:00 關門且只收現金',
+          alertText: '下車第一站先衝這間！只收日圓現鈔；草莓與和牛須於日本境內吃完，嚴禁帶回台灣。',
+          mapQuery: 'ロピア 博多ヨドバシ店'
+        },
+        {
+          id: 'd2_4', start: '19:15', end: '20:00',
+          tickets: ['walk'],
+          location: 'JR 博多站廣場（博多口）',
+          activity: '福岡聖誕市集（12/25 止）',
+          transport: '步行至博多口廣場',
+          transJpy: 0, actJpy: 1200, costNote: '約 ¥800–1,500',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜免門票賞燈',
+          alertText: '免門票逛巨型聖誕樹與燈飾、喝熱紅酒感受聖誕氣氛。',
+          mapQuery: 'JR博多駅前広場'
+        },
+        {
+          id: 'd2_5', start: '20:00', end: '20:55',
+          tickets: ['walk'],
+          location: 'SUGI 藥局（24H 博多車站東店／筑紫口店）',
+          activity: '樂敦 C3 冰涼眼藥水（13mL×2 瓶）＋藥妝保健品採買',
+          transport: '步行回筑紫口東 4/5 出口',
+          transJpy: 0, actJpy: 5000, costNote: '須滿未稅 ¥5,000 免稅',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜當晚拆封品務必分開結帳',
+          alertText: '最高免稅＋8% OFF（中文店員）。無密封袋 ≠ 可先用！同一張免稅收據只要少一件或拆封，整張作廢，當晚要用的請分開結帳。',
+          mapQuery: 'スギ薬局 博多駅東店'
+        },
+        {
+          id: 'd2_6', start: '21:00', end: '22:15',
+          tickets: ['ic'],
+          location: '博多 ➔ 中洲川端（24H 唐吉訶德）➔ 姪浜',
+          activity: '（彈性）唐吉訶德中洲店 24H 採買 ➔ 回住宿洗烘＋綁卡',
+          transport: '地鐵空港線（刷 IC 卡，週五末班加開 0:36）',
+          transJpy: 300, actJpy: 0, costNote: '地鐵約 ¥300',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜唐吉優惠券須連網・回房 3 件事',
+          alertText: '中洲川端站步 1 分即達 24H 唐吉訶德（滿萬折 5%/滿 3 萬折 7% 須連網開券，截圖無效）。回房：① 丟衣服洗烘 ② 吃草莓 ③ 掃 SUGI/唐吉收據綁卡退稅（幣別選 JPY）。',
+          mapQuery: 'ドン・キホーテ 中洲店'
+        }
+      ],
+      d3: [
+        {
+          id: 'd3_1', start: '08:00', end: '09:40',
+          tickets: ['ic', 'jr', 'no_sanyo'],
+          location: '姪浜 ➔ 博多（換 JR PASS）➔ 小倉 ➔ 門司港',
+          activity: '換取實體 JR PASS、免費劃位並往門司港',
+          transport: '① 地鐵姪浜➔博多（IC 卡 ¥300） ② JR 特急音速號博多➔小倉 ③ JR 鹿兒島本線小倉➔門司港',
+          transJpy: 300, actJpy: 0, costNote: '地鐵 ¥300｜PASS ¥14,000（計入總計）',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜認明紅色 JR 九州窗口＆禁搭山陽新幹線',
+          alertText: '博多站 1F 紅色 JR 九州綠色窗口（07:00 開）備齊「護照正本＋英文電子票＋原結帳實體信用卡」換票。博多⇄小倉嚴禁搭山陽新幹線！',
+          mapQuery: '門司港駅'
+        },
+        {
+          id: 'd3_2', start: '09:40', end: '11:40',
+          tickets: ['walk'],
+          location: '門司港懷舊特區',
+          activity: '舊門司海關、歐風建築散步',
+          transport: '步行',
+          transJpy: 0, actJpy: 0, costNote: '¥0',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜海邊防風',
+          alertText: '門司港海邊風大，戴好圍巾與帽子。',
+          mapQuery: '門司港レトロ'
+        },
+        {
+          id: 'd3_3', start: '11:40', end: '13:40',
+          tickets: ['cash'],
+          location: '下關唐戶市場 ＋ 赤間神宮',
+          activity: '海鮮握壽司午餐 ＋ 參拜',
+          transport: '門司港棧橋搭「關門汽船」至下關',
+          transJpy: 400, actJpy: 2200, costNote: '渡輪 ¥400｜餐約 ¥1,500–3,000',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜週六最熱鬧・渡輪備現金',
+          alertText: '週六為唐戶市場最熱鬧日，中午前到最佳；關門汽船渡輪須備日圓現鈔。',
+          mapQuery: '唐戸市場'
+        },
+        {
+          id: 'd3_4', start: '13:40', end: '14:40',
+          tickets: ['cash', 'walk'],
+          location: '關門海底隧道 ＋ 潮風號',
+          activity: '跨海步行山口 ➔ 福岡縣界',
+          transport: '公車至御裳川 ➔ 步行海底隧道 ➔ 搭「潮風號」回門司港',
+          transJpy: 500, actJpy: 0, costNote: '公車＋潮風號約 ¥500',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜隧道步行免費',
+          alertText: '海底人行隧道免費，公車與潮風號觀光列車須另付費（備現金）。',
+          mapQuery: '関門トンネル人道'
+        },
+        {
+          id: 'd3_5', start: '15:00', end: '16:30',
+          tickets: ['jr', 'cash'],
+          location: '小倉城天守閣（1F–5F 有電梯）',
+          activity: '參觀天守閣（1F 劇場/3F 嚴流島/5F Castle Cafe）',
+          transport: 'JR「門司港 ➔ 西小倉（步 9–10 分）或小倉（步 15 分）」',
+          transJpy: 0, actJpy: 500, costNote: 'JR PASS ¥0｜單館 ¥500（僅現金）',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜僅收日圓現鈔・樓層亮點',
+          alertText: '單館 ¥500／2 館 ¥700／3 館 ¥700，冬季 09:00–19:00（最後入館 18:30）。1F 劇場＋數位變身、3F 宮本武藏嚴流島拍照、5F 觀景與週六夜城堡酒吧；Shiro Terrace 可買御城印。',
+          mapQuery: '小倉城'
+        },
+        {
+          id: 'd3_6', start: '16:45', end: '17:45',
+          tickets: ['jr', 'no_sanyo'],
+          location: '小倉 ➔ 博多站（走博多口）',
+          activity: '返回博多市區',
+          transport: 'JR 特急音速號（Sonic）「小倉 ➔ 博多」',
+          transJpy: 0, actJpy: 0, costNote: 'JR PASS（¥0）',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜嚴禁搭山陽新幹線',
+          alertText: '只能搭特急音速號；抵達博多直接往「博多口」出站，晚間逛衣與晚餐全集中於此側。',
+          mapQuery: '博多駅 博多口'
+        },
+        {
+          id: 'd3_7', start: '18:00', end: '19:15',
+          tickets: ['walk'],
+          location: 'AMU PLAZA 博多（B1F–10F）',
+          activity: '逛衣服（UNIQLO / BEAMS / 無印良品）＋ 8F 寶可夢中心',
+          transport: '博多口步行直達',
+          transJpy: 0, actJpy: 0, costNote: '依採買而定',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜20:00 打烊・先逛避尖峰',
+          alertText: '20:00 打烊，先逛衣服與 8F 寶可夢中心可避開 18:30 用餐尖峰；免稅品回台前不可拆封。',
+          mapQuery: 'アミュプラザ博多'
+        },
+        {
+          id: 'd3_8', start: '19:15', end: '20:05',
+          tickets: ['walk'],
+          location: 'KITTE 博多（Shin-Shin 拉麵 ＋ 1F 超市）',
+          activity: 'Shin-Shin 豚骨拉麵晚餐 ＋ 1F BON REPAS Timbre 超市',
+          transport: '步行連通',
+          transJpy: 0, actJpy: 1400, costNote: '約 ¥1,000–1,800',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜超市 21:00 關門',
+          alertText: '1F BON REPAS Timbre 超市 21:00 關（沙拉約 ¥800／熟食便當），可順買隔天早餐。',
+          mapQuery: 'KITTE博多'
+        },
+        {
+          id: 'd3_9', start: '20:05', end: '20:50',
+          tickets: ['walk'],
+          location: '博多 MING ／ 大賀藥局博多口店',
+          activity: '常溫伴手禮或藥妝補貨',
+          transport: '步行（大賀藥局距博多口約 3 分）',
+          transJpy: 0, actJpy: 0, costNote: '依採買而定',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜週六 21:00 準時打烊',
+          alertText: '20:50 前須結帳（大賀藥局免稅＋5% 折扣）；超時可去筑紫口 24H SUGI 藥局。',
+          mapQuery: '大賀薬局 博多口店'
+        },
+        {
+          id: 'd3_10', start: '20:55', end: '21:20',
+          tickets: ['ic'],
+          location: '博多 ➔ 中洲（唐吉訶德）➔ 姪浜',
+          activity: '回住宿休息（或順路逛 24H 唐吉訶德中洲店）',
+          transport: '地鐵空港線（刷 IC 卡）',
+          transJpy: 300, actJpy: 0, costNote: '地鐵約 ¥300',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜當晚掃碼綁卡',
+          alertText: '勿刷 JR PASS；大賀或唐吉訶德有辦免稅，回房記得立刻掃碼綁定信用卡退稅。',
+          mapQuery: 'スタープラチナ姪浜'
+        }
+      ],
+      d4: [
+        {
+          id: 'd4_1', start: '08:00', end: '09:20',
+          tickets: ['ic', 'jr'],
+          location: '姪浜 ➔ 博多 ➔ 熊本',
+          activity: '搭九州新幹線前往熊本',
+          transport: '① 地鐵姪浜➔博多（IC 卡 ¥300） ② 九州新幹線博多➔熊本（JR PASS 自由席或指定席）',
+          transJpy: 300, actJpy: 0, costNote: '地鐵 ¥300｜新幹線 PASS ¥0',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜JR PASS 免費搭九州新幹線',
+          alertText: '博多➔熊本屬於 JR 九州營運的九州新幹線，北部九州 JR PASS 可免費搭乘！',
+          mapQuery: '熊本駅'
+        },
+        {
+          id: 'd4_2', start: '09:30', end: '12:00',
+          tickets: ['cash'],
+          location: '熊本城',
+          activity: '參觀天守閣與特別見學通路',
+          transport: '熊本市電至「熊本城・市役所前」',
+          transJpy: 200, actJpy: 800, costNote: '市電約 ¥200｜門票自理',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜JR PASS 不可搭熊本市電',
+          alertText: '熊本市電無法使用 JR PASS，且部分路面電車不支援全國 IC 卡，請自備日圓零錢！',
+          mapQuery: '熊本城'
+        },
+        {
+          id: 'd4_3', start: '12:00', end: '13:30',
+          tickets: ['walk'],
+          location: '櫻之馬場 城彩苑',
+          activity: '熊本鄉土料理午餐',
+          transport: '步行下山約 5 分鐘',
+          transJpy: 0, actJpy: 1800, costNote: '午餐約 ¥1,200–2,500',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜不吃牛點餐防呆',
+          alertText: '點餐前直接點上方「🆘 指認卡」放大出示「牛肉なし / No beef please」。',
+          mapQuery: '桜の馬場 城彩苑'
+        },
+        {
+          id: 'd4_4', start: '13:30', end: '15:30',
+          tickets: ['cash', 'walk'],
+          location: '熊本熊部長辦公室（鶴屋百貨）＋ 上下通商店街',
+          activity: '逛周邊與上通／下通商店街',
+          transport: '步行或搭熊本市電',
+          transJpy: 200, actJpy: 0, costNote: '市電約 ¥200',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜留意活動時間',
+          alertText: '留意鶴屋百貨熊本熊部長見面活動時間表。',
+          mapQuery: 'くまモンスクエア'
+        },
+        {
+          id: 'd4_5', start: '15:45', end: '17:00',
+          tickets: ['cash', 'jr'],
+          location: '熊本 ➔ 博多站',
+          activity: '返回博多站接續順向 4 段作戰',
+          transport: '熊本市電回熊本站 ➔ 九州新幹線回博多',
+          transJpy: 200, actJpy: 0, costNote: '市電 ¥200｜新幹線 PASS ¥0',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜準時 17:00 抵博多',
+          alertText: '確認新幹線班次，準時 17:00 抵博多以銜接 17:30 文化館最後入館。',
+          mapQuery: '博多駅'
+        },
+        {
+          id: 'd4_6', start: '17:00', end: '17:45',
+          tickets: ['ic'],
+          location: '【順向 ①】博多町家文化館',
+          activity: '參觀町家棟與傳統工藝展示',
+          transport: '博多站搭地鐵七隈線至「櫛田神社前站」（1 站 ¥210）',
+          transJpy: 210, actJpy: 200, costNote: '七隈線 ¥210',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜趕 17:30 最後入館，勿用走的！',
+          alertText: '18:00 閉館（最後入館 17:30），步行需 15 分易遲到；若新幹線延誤過 17:15 直接放棄文化館。',
+          mapQuery: '博多町家ふるさと館'
+        },
+        {
+          id: 'd4_7', start: '17:45', end: '18:10',
+          tickets: ['walk'],
+          location: '【順向 ②】櫛田神社',
+          activity: '參拜博多總鎮守、看千年銀杏與飾山笠',
+          transport: '步行 1 分鐘（文化館就在參拜道上）',
+          transJpy: 0, actJpy: 0, costNote: '¥0',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜傍晚參拜重點',
+          alertText: '傍晚天色已暗，主要參觀本殿與飾山笠神轎展示區。',
+          mapQuery: '櫛田神社'
+        },
+        {
+          id: 'd4_8', start: '18:10', end: '18:45',
+          tickets: ['walk'],
+          location: '【順向 ③】Fuk Coffee 或 麥當勞 Canal City 博多店',
+          activity: '喝咖啡／吃點心歇腳、順逛運河城服飾',
+          transport: '步行前往（麥當勞 Canal City 距櫛田神社前步 7 分）',
+          transJpy: 0, actJpy: 700, costNote: '點心咖啡約 ¥700',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜設 18:45 準時離開・麥當勞鬼滅抽選',
+          alertText: 'Fuk Coffee 先開 Google Maps 確認營業；改去麥當勞請選照燒豬肉／麥香魚（12/17 起日本麥當勞開放鬼滅之刃聯名公仔抽選）。無論選哪家皆 18:45 準時離開！',
+          mapQuery: 'マクドナルド キャナルシティ博多店'
+        },
+        {
+          id: 'd4_9', start: '18:45', end: '20:05',
+          tickets: ['ic'],
+          location: '【順向 ④】博多阪急（1F/4F 服飾 ＋ B1F 甜點）',
+          activity: '1F・4F 流行服飾／精品 ＋ B1F 限定甜點伴手禮',
+          transport: '地鐵七隈線 1 站回博多（¥210）或步行 10–15 分',
+          transJpy: 210, actJpy: 0, costNote: '七隈線 ¥210｜採買自理',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜5% 券僅適用服飾精品・19:30 前 M3F 退稅',
+          alertText: '1F／M3F 領取的外國人 5% 券買服飾精品可用，但不適用食品、餐廳、特價品與未滿 ¥1,000 商品；只買 B1F 伴手禮（年輪家、砂糖奶油樹、福砂屋、島本明太子、福太郎）直接衝 B1F！19:30 前至 M3F 退稅，20:00 打烊。',
+          mapQuery: '博多阪急'
+        },
+        {
+          id: 'd4_10', start: '20:10', end: '21:30',
+          tickets: ['ic'],
+          location: '博多 ➔ 中洲（24H 唐吉訶德）➔ 姪浜',
+          activity: '（彈性）24H 唐吉訶德中洲店補貨 ➔ 回住宿整理大行李',
+          transport: '地鐵空港線（刷 IC 卡，末班約 24:00）',
+          transJpy: 300, actJpy: 0, costNote: '地鐵約 ¥300',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜睡前打包＋掃碼綁卡',
+          alertText: '中洲川端步 1 分即達唐吉訶德中洲店；睡前整理好大行李，將隔天隨身護照與小包備妥，有買退稅記得掃碼綁卡。',
+          mapQuery: 'ドン・キホーテ 中洲店'
+        }
+      ],
+      d5: [
+        {
+          id: 'd5_1', start: '08:00', end: '08:20',
+          tickets: ['ic'],
+          location: '姪浜 ➔ 天神站（退房寄放行李）',
+          activity: '退房並於天神站寄放行李箱',
+          transport: '地鐵空港線「姪浜 ➔ 天神」（刷 IC 卡）',
+          transJpy: 300, actJpy: 800, costNote: '地鐵 ¥300｜置物櫃 ¥700–900',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜拍照記下置物櫃位置',
+          alertText: '出門前檢查保險箱護照與現金；行李放進置物櫃後立刻拍照記下「櫃號、出口與密碼」。',
+          mapQuery: '天神駅'
+        },
+        {
+          id: 'd5_2', start: '08:25', end: '09:40',
+          tickets: ['ic'],
+          location: '大濠公園',
+          activity: '湖畔晨間散步喝咖啡',
+          transport: '地鐵空港線「天神 ➔ 大濠公園」（往返刷 IC 卡）',
+          transJpy: 420, actJpy: 600, costNote: '地鐵來回 ¥420｜咖啡 ¥600',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜09:40 搭回天神',
+          alertText: '09:40 搭地鐵回天神，剛好銜接麥當勞早點心與 10:00 PARCO 開門。',
+          mapQuery: '大濠公園'
+        },
+        {
+          id: 'd5_3', start: '09:40', end: '11:15',
+          tickets: ['walk'],
+          location: '麥當勞新天町店 ＋ 福岡 PARCO ／ 天神地下街',
+          activity: '麥當勞早點心 ➔ 10:00 吉伊卡哇樂園 ＋ 天神逛衣服',
+          transport: '步行（新天町店距天神站步 3 分）',
+          transJpy: 0, actJpy: 600, costNote: '餐約 ¥600｜採買依需求',
+          alertLevel: 'sky',
+          alertTitle: '🔵 實用貼士｜鬆餅堡／豬肉滿福堡＋順逛服飾',
+          alertText: '新天町店點鬆餅堡或豬肉滿福堡（無牛）；10:00 準時進 PARCO 逛吉伊卡哇樂園，順逛天神地下街與百貨服飾。',
+          mapQuery: 'マクドナルド 福岡新天町店'
+        },
+        {
+          id: 'd5_4', start: '11:20', end: '14:15',
+          tickets: ['nishitetsu'],
+          location: '太宰府天滿宮',
+          activity: '參拜、摸御神牛、吃梅枝餅與午餐',
+          transport: '西鐵「福岡（天神）站」搭西鐵電車至「太宰府站」（刷 IC 卡）',
+          transJpy: 840, actJpy: 2000, costNote: '西鐵來回 ¥840｜餐約 ¥1,500–2,500',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜JR PASS 不可搭西鐵電車',
+          alertText: '西鐵電車一律刷交通 IC 卡！務必於 13:30 前搭上西鐵返回天神。',
+          mapQuery: '太宰府天満宮'
+        },
+        {
+          id: 'd5_5', start: '14:15', end: '15:00',
+          tickets: ['ic'],
+          location: '天神領大行李 ➔ 博多站',
+          activity: '領出大行李箱並轉往博多站',
+          transport: '西鐵回天神領行李 ➔ 地鐵至「博多站」（刷 IC 卡）',
+          transJpy: 210, actJpy: 0, costNote: '地鐵 ¥210',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜檢查置物櫃',
+          alertText: '離開天神前仔細確認置物櫃內無遺漏任何小袋子。',
+          mapQuery: '博多駅'
+        },
+        {
+          id: 'd5_6', start: '15:00', end: '16:45',
+          tickets: ['walk'],
+          location: '博多站 ＋ Dacomecca 人氣麵包',
+          activity: '博多站寄物 ＋ 買人氣麵包 ＋ 伴手禮最後掃貨',
+          transport: '寄放博多站 ➔ 步行（博多駅前 4 丁目）',
+          transJpy: 0, actJpy: 3500, costNote: '寄物＋掃貨約 ¥2,000–5,000',
+          alertLevel: 'amber',
+          alertTitle: '🟠 現場注意｜設 16:35 鬧鐘・16:45 準時收手',
+          alertText: '伴手禮以常溫乾貨或過安檢後在機場免稅區採買為主，16:45 準時出發去機場！',
+          mapQuery: 'DACOMECCA 博多'
+        },
+        {
+          id: 'd5_7', start: '16:50', end: '17:35',
+          tickets: ['ic', 'shuttle'],
+          location: '博多 ➔ 福岡機場國際線 3F',
+          activity: '前往機場準備離境',
+          transport: '① 西鐵連節巴士筑紫口直達國際線（15–25 分）或 ② 地鐵至國內線轉免費接駁車',
+          transJpy: 330, actJpy: 0, costNote: '約 ¥260–400',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜17:35 前必達國際線 3F',
+          alertText: '務必於起飛前 2.5–3 小時（17:35 前）抵達 3F，順手把日圓硬幣花完或儲進 IC 卡。',
+          mapQuery: '福岡空港 国際線旅客ターミナル'
+        },
+        {
+          id: 'd5_8', start: '17:35', end: '20:35',
+          tickets: ['flight'],
+          location: '福岡機場國際線 3F ➔ 桃園二航廈（22:20 抵台）',
+          activity: '海關退稅確認 ➔ 報到托運 ➔ 安檢 ➔ 3F 免稅區 ➔ 登機',
+          transport: '20:35 起飛 ➔ 22:20 抵桃園第二航廈',
+          transJpy: 0, actJpy: 0, costNote: '機場免稅區依需求',
+          alertLevel: 'red',
+          alertTitle: '🔴 紅線警告｜托運前必先過 3F 海關退稅 KIOSK！',
+          alertText: '先帶護照＋收據＋未拆封免稅品去 3F 南側 J~M 海關 KIOSK 掃碼亮「綠燈」再托運！點擊下方按鈕開啟完整 6 步驟防呆流程圖。',
+          mapQuery: '福岡空港 国際線旅客ターミナル',
+          jumpSop: 'fuk'
+        }
+      ]
+    };
+
+    /* =========================================================
+       6. 覓食＆逛街速查資料（Modal 1：3 子分頁）
+       ========================================================= */
+    const FOOD_DATA = {
+      meinohama: {
+        label: '🏠 姪浜步行必吃/宵夜',
+        tip: 'Day 1–Day 4 晚歸皆適用，建議搭配食べログ（3.5 分以上）、ぐるなび預約與 Google Maps 確認距離。',
+        items: [
+          { name: '髭達磨 姪浜駅本店', meta: '站步 1 分｜11:30–16:00、17:00–24:00', desc: '壹岐直送新鮮海鮮刺身、天婦羅、大玉子燒', warn: '⚠️ 週日公休（12/20 別白跑）；午餐僅收現金，晚餐可刷卡', q: '髭達磨 姪浜駅本店' },
+          { name: 'KUBELTO（クベルト）', meta: '南口步 3 分｜午 11:00–15:00、晚 18:00–22:00', desc: '柴火慢烤「糸島黑豬肉」、鮮魚、自釀精釀啤酒', warn: '✅ 晚餐單點制，適合不吃牛的旅客大口吃豬肉與海鮮', q: 'KUBELTO 姪浜' },
+          { name: '旬やみなくち', meta: '站步 7–8 分｜11:30–15:00、17:00–23:30（無休）', desc: '古民家日料，長浜／姪浜市場海鮮刺身與套餐', warn: '⚠️ 部分套餐含和牛，點餐時避開改選海鮮／天婦羅／荒炊', q: '旬やみなくち 姪浜' },
+          { name: '和食いしくら', meta: '站步 8 分｜11:00–22:00（無休）', desc: '昭和 38 年老店，瓦片茶そば、鰻魚釜飯、和膳', warn: '⚠️ 瓦片茶そば常搭甘辛煮肉片，點餐前先出示「牛肉なし」確認', q: '和食いしくら 姪浜' },
+          { name: '東家 ／ おくまん ／ 鳥貴族', meta: 'おくまん至 02:00｜鳥貴族至 24:00', desc: '隱世燒鳥名店（西區福重 5-19-6）、平價海鮮屋台與串燒', warn: '✅ おくまん與鳥貴族為 21:30 後夜歸小酌保底首選', q: '鳥貴族 姪浜' },
+          { name: '拉麵 4 選 ＋ SUNNY 姪濱店', meta: 'やまごや步 2 分（至 01:00）｜SUNNY 24H', desc: 'やまごや（夜歸豚骨）、福はこび（鹽味/醬油）、きりや（步 6 分）、侍弦（地雞鹽味）、SUNNY 24H 超市', warn: '✅ 深夜 01:00 前吃拉麵首選やまごや；SUNNY 買宵夜早餐最穩', q: 'SUNNY 姪浜店' }
+        ]
+      },
+      hakata: {
+        label: '🏙️ 博多＆中洲必吃/避雷',
+        tip: 'Day 3、Day 4 晚間彈性選用；底部標註「不吃牛避雷店家」。',
+        items: [
+          { name: '旭軒 餃子の店（博多站前本店）', meta: '博多口步行 10 分內', desc: '福岡名物一口煎餃 ＋ 烤雞翅', warn: '✅ 經典下酒小吃', q: '旭軒 博多駅前本店' },
+          { name: '博多椒房庵（AMU PLAZA 9F）', meta: '博多口直達', desc: '飛魚高湯明太子鯛魚拌飯', warn: '✅ 不吃牛也能吃得超滿足', q: '博多椒房庵 アミュプラザ博多' },
+          { name: 'Shin-Shin 豚骨拉麵（KITTE 博多內）', meta: '博多口連通', desc: '福岡人氣純情豚骨拉麵', warn: '✅ Day 3 晚餐預定', q: '博多らーめん Shin-Shin KITTE博多店' },
+          { name: '博多運河城拉麵競技場', meta: '博多口步 10 分', desc: '集結多家拉麵名店，可順逛無印/服飾與看水舞', warn: '✅ 下雨天也能逛', q: 'キャナルシティ博多 ラーメンスタジアム' },
+          { name: '博多 Station Food（博多站內）', meta: '全年無休 09:00–21:00', desc: '白バラ牛奶、九州果汁啤酒、地產優格、便當熟食外帶', warn: '✅ 回飯店前順買超方便', q: '博多駅 マイング' },
+          { name: '大衆割烹 しらすくじら', meta: '筑紫口步 8–10 分｜週日公休', desc: '福岡在地人氣海鮮居酒屋', warn: '⚠️ 週日公休（12/20 勿去）', q: 'しらすくじら 博多駅筑紫口' },
+          { name: '雞皮・中華拉麵 Kawa no Soba ／ 一蘭總本店', meta: '中洲川端 1 號出口步 4 分｜18:30–03:00', desc: '宵夜烤雞皮與中華拉麵（可刷卡）；附近即有一蘭拉麵總本店', warn: '✅ 深夜營業可刷卡', q: 'かわのそば 中洲' },
+          { name: 'Food Way 中洲食小町店', meta: '24H 唐吉訶德樓下 B1F｜09:00–02:00', desc: '17:00 後熟食特價（可刷卡、無退稅）', warn: '✅ 宵夜熟食挖寶好去處', q: 'フードウェイ 中洲食小町店' },
+          { name: '🚫 不吃牛避雷：牛腸鍋 Nagamasa ／ サットン膳博多', meta: '博多站周邊', desc: 'Nagamasa 主菜為牛腸鍋；サットン膳博多為黑毛和牛燒肉', warn: '🔴 不吃牛請直接跳過（若進 Nagamasa 僅能改點胡麻鯖魚／烤地雞）', q: 'もつ鍋 ながまさ 博多' }
+        ]
+      },
+      v5spots: {
+        label: '🍔 麥當勞・唐吉・服飾速查',
+        tip: 'V5 最新整併據點！包含 4 間麥當勞無牛點餐攻略、2 間 24H 唐吉訶德與百貨服飾動線。',
+        items: [
+          { name: '🍔 麥當勞 博多築紫口店', meta: '博多站東 2-1-1 B1F（步 5 分）｜06:30–24:00（早餐至 10:30）', desc: 'Day 2 集合同側首選！', warn: '✅ 不吃牛點：豬肉滿福堡／照燒豬肉／麥香魚', q: 'マクドナルド 博多筑紫口店' },
+          { name: '🍔 麥當勞 博多巴士總站店', meta: '博多駅中央街 2-1 2F（博多口對面）｜06:00–24:00', desc: '早鳥 6 點即供早餐，B1F BUS CHIKA 商店街直通 JR 博多站', warn: '✅ 提早出門備案', q: 'マクドナルド 博多バスターミナル店' },
+          { name: '🍔 麥當勞 福岡新天町店', meta: '新天町商店街（天神站步 3 分）｜供應早餐', desc: 'Day 5 PARCO 開門前空檔最順路（另有天神西通／Mina 天神店）', warn: '✅ 必點鬆餅堡或豬肉滿福堡（無牛）', q: 'マクドナルド 福岡新天町店' },
+          { name: '🍔 麥當勞 Canal City 博多店', meta: '博多運河城內（櫛田神社前步 7 分）｜依商場營業', desc: 'Day 4 傍晚順遊歇腳點', warn: '🎉 12/17 起日本麥當勞開放「鬼滅之刃」聯名公仔抽選！', q: 'マクドナルド キャナルシティ博多店' },
+          { name: '🐧 唐吉訶德 中洲店（24H）', meta: '博多區中洲 3-7-24（中洲川端步 1 分）｜24 小時營業', desc: '免稅 10%＋最高 7% 折扣（滿萬折 5%／滿 3 萬折 7%）', warn: '🔴 優惠券須現場連網開啟（截圖無效）；支援信用卡及悠遊卡（上限 NT$1,500）', q: 'ドン・キホーテ 中洲店' },
+          { name: '🐧 唐吉訶德 福岡本店（24H）', meta: '中央區今泉 1-20-17（天神商圈）｜24 小時營業', desc: '福岡規模最大 4 層樓，商品最齊全', warn: '🔴 當晚要吃的零食務必分開結帳，不可混入免稅單', q: 'ドン・キホーテ 福岡天神本店' },
+          { name: '👕 服飾動線：AMU ／ 博多阪急 ／ 天神地下街', meta: 'AMU & 阪急 10:00–20:00（阪急 19:30 前退稅）', desc: 'AMU 逛 UNIQLO / BEAMS / 無印良品；阪急 1F/4F 買服飾精品可疊用 5% 券；天神地下街 Day 5 順逛', warn: '✅ 阪急 5% 券僅適用服飾精品，不適用食品', q: 'アミュプラザ博多' }
+        ]
+      }
+    };
+
+    /* =========================================================
+       7. 日語大字指認卡資料（可點擊全螢幕放大）
+       ========================================================= */
+    const POINTING_CARDS = [
+      {
+        jp: '牛肉なし（ぎゅうにく なし）でお願いします。',
+        en: 'No beef please.',
+        zh: '① 不吃牛確認（點餐前直接出示）'
+      },
+      {
+        jp: 'ロートCキューブ アイスクール (13mL) を2つください。',
+        en: 'Two Rohto C3 Ice Cool (13mL) eye drops, please.',
+        zh: '② 藥妝店找樂敦 C3 冰涼眼藥水（2 瓶）'
+      },
+      {
+        jp: 'これは免税と別会計にしてください。',
+        en: 'Please ring this up separately from tax-free items.',
+        zh: '③ 分開結帳（要馬上在日本吃／用的商品）'
+      },
+      {
+        jp: '観光で5日間滞在します。福岡に泊まります。',
+        en: 'Sightseeing for 5 days. / Staying in Fukuoka.',
+        zh: '④ 入境海關答詢（觀光 5 天／住福岡）'
+      }
+    ];
+
+    /* =========================================================
+       8. 狀態管理與匯率計算工具
+       ========================================================= */
+    let currentTab     = 'prep';
+    let currentFoodTab = 'meinohama';
+    let currentSopTab  = 'tax';
+    let currentSosTab  = 'pointing';
+    let checkState     = loadJSON(KEY_CHECKS, {});
+    let timeState      = loadJSON(KEY_TIMES, {});
+    let fxRate         = loadRate();
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function loadRate() {
+      try {
+        const v = parseFloat(localStorage.getItem(KEY_RATE));
+        return (!isNaN(v) && v > 0.05 && v < 1) ? v : DEFAULT_RATE;
+      } catch (e) { return DEFAULT_RATE; }
+    }
+
+    function jpyToTwd(jpy) { return Math.round(jpy * fxRate); }
+    function fmtNum(n) { return Number(n).toLocaleString('zh-TW'); }
+
+    function calcMinutes(s, e) {
+      if (!s || !e) return 0;
+      const [sh, sm] = s.split(':').map(Number);
+      const [eh, em] = e.split(':').map(Number);
+      if ([sh, sm, eh, em].some(isNaN)) return 0;
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff < 0) diff += 1440;
+      return diff;
+    }
+
+    function formatDuration(mins) {
+      if (mins <= 0) return '0分';
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0 && m > 0) return `${h}h${m}m`;
+      if (h > 0) return `${h}小時`;
+      return `${m}分`;
+    }
+
+    function getDayTotals(dayId) {
+      const list = ITINERARIES[dayId] || [];
+      let trans = 0, act = 0;
+      list.forEach(s => {
+        trans += (s.transJpy || 0);
+        act += (s.actJpy || 0);
+      });
+      return { trans, act, total: trans + act };
+    }
+
+    function getTripGrandTotal() {
+      let jpy = JR_PASS_JPY;
+      ['d1', 'd2', 'd3', 'd4', 'd5'].forEach(d => {
+        jpy += getDayTotals(d).total;
+      });
+      return { jpy, twd: jpyToTwd(jpy) + KLOOK_TWD };
+    }
+
+    /* 輔助：生成可勾選的 SOP 步驟卡片 HTML */
+    function renderFlowStep(id, badge, title, desc, opts = {}) {
+      const checked = !!checkState[id];
+      const badgeCls = opts.badgeCls || '';
+      const cardCls  = `${checked ? 'done' : ''} ${opts.danger ? 'danger' : ''}`;
+      return `
+        <div class="flow-step">
+          <div class="step-badge ${badgeCls}">${badge}</div>
+          <div class="step-card ${cardCls}">
+            <label class="step-head">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSopCheck('${id}')" />
+              <span class="step-title">${title}</span>
+            </label>
+            <div class="step-desc">${desc}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       9. 主題色切換、分頁列與即時匯率儀表板渲染
+       ========================================================= */
+    function applyTheme(tabObj) {
+      const root = document.documentElement;
+      root.style.setProperty('--theme-deep', tabObj.deep);
+      root.style.setProperty('--theme-dark', tabObj.dark);
+      root.style.setProperty('--theme-mid', tabObj.mid);
+      root.style.setProperty('--theme-soft', tabObj.soft);
+      root.style.setProperty('--theme-border', tabObj.border);
+    }
+
+    function renderTabs() {
+      document.getElementById('dayTabs').innerHTML = TABS.map(t => `
+        <button
+          type="button"
+          class="day-tab ${t.id === currentTab ? 'active' : ''}"
+          onclick="switchTab('${t.id}')"
+        >${t.label}</button>
+      `).join('');
+    }
+
+    function renderDashboard() {
+      const tab = TABS.find(t => t.id === currentTab);
+      const dayT = currentTab === 'prep'
+        ? { trans: JR_PASS_JPY, act: 0, total: JR_PASS_JPY }
+        : getDayTotals(currentTab);
+      const grand = getTripGrandTotal();
+
+      const transLabel = currentTab === 'prep' ? 'JR PASS 官網預購' : '當日預估交通費';
+      const actLabel   = currentTab === 'prep' ? 'KLOOK 宮崎團（已付）' : '當日預估餐飲/雜支';
+      const actJpyStr  = currentTab === 'prep' ? '已付台幣' : `¥${fmtNum(dayT.act)}`;
+      const actTwdStr  = currentTab === 'prep' ? `NT$${fmtNum(KLOOK_TWD)}` : `≈ NT$${fmtNum(jpyToTwd(dayT.act))}`;
+
+      document.getElementById('dashboardCard').innerHTML = `
+        <div class="dash-header">
+          <div class="dash-theme-title">${tab.theme}</div>
+          <div class="fx-control" title="調整日圓兌台幣匯率">
+            <span>💱 1 JPY =</span>
+            <button type="button" class="fx-btn" onclick="stepRate(-0.005)" aria-label="調降匯率">−</button>
+            <input type="number" class="fx-input" step="0.001" min="0.1" max="0.5" value="${fxRate.toFixed(3)}" onchange="setRate(this.value)" aria-label="匯率數值" />
+            <button type="button" class="fx-btn" onclick="stepRate(0.005)" aria-label="調升匯率">+</button>
+            <span>TWD</span>
+          </div>
+        </div>
+        <div class="budget-grid">
+          <div class="budget-box">
+            <div class="budget-label">${transLabel}</div>
+            <div class="budget-jpy">¥${fmtNum(dayT.trans)}</div>
+            <div class="budget-twd">≈ NT$${fmtNum(jpyToTwd(dayT.trans))}</div>
+          </div>
+          <div class="budget-box">
+            <div class="budget-label">${actLabel}</div>
+            <div class="budget-jpy">${actJpyStr}</div>
+            <div class="budget-twd">${actTwdStr}</div>
+          </div>
+          <div class="budget-box">
+            <div class="budget-label">當日預估合計</div>
+            <div class="budget-jpy">¥${fmtNum(dayT.total)}</div>
+            <div class="budget-twd">≈ NT$${fmtNum(jpyToTwd(dayT.total))}</div>
+          </div>
+          <div class="budget-box highlight">
+            <div class="budget-label">5 天總計（含 PASS+KLOOK）</div>
+            <div class="budget-jpy">¥${fmtNum(grand.jpy)} + NT$${fmtNum(KLOOK_TWD)}</div>
+            <div class="budget-twd">總計 ≈ NT$${fmtNum(grand.twd)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       10. 主內容渲染（12/16 行前 vs 每日行程）
+       ========================================================= */
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (currentTab === 'prep') renderPrepPage(main);
+      else renderDayPage(main, currentTab);
+    }
+
+    function renderPrepPage(container) {
+      const allItems = PREP_CHECKLISTS.flatMap(g => g.items);
+      const done = allItems.filter(i => checkState[i.id]).length;
+      const pct = Math.round((done / allItems.length) * 100);
+
+      let html = `
+        <div class="alert-box sky" style="margin-top:0;margin-bottom:12px;">
+          <span class="alert-title">🧺 採買與打包防呆總原則（住處含洗烘衣機）</span>
+          住宿「スタープラチナ姪浜」備有<strong>洗衣機＋烘衣機</strong> ➔ 只需帶「<strong>2~3 天份衣物</strong>」輪流洗烘 ➔ 免買大量日拋內褲 ➔ 預留 <strong>30% 以上空箱空間</strong>裝戰利品！
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>✅ 12/16 行前準備完成度</span>
+            <span>${done} / ${allItems.length} 項（${pct}%）</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="cards-grid two-col" style="margin-bottom:12px;">
+      `;
+
+      PREP_CHECKLISTS.forEach(group => {
+        html += `
+          <section class="card">
+            <h2 class="section-title">${group.title}</h2>
+            ${group.items.map(item => {
+              const checked = !!checkState[item.id];
+              return `
+                <label class="check-item ${checked ? 'checked' : ''}">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${item.id}')" />
+                  <span class="check-text">
+                    <strong>${item.text}</strong>
+                    <span class="check-sub">${item.sub}</span>
+                  </span>
+                </label>
+              `;
+            }).join('')}
+          </section>
+        `;
+      });
+
+      html += `</div>`;
+
+      html += `
+        <section class="card" style="margin-bottom:12px;">
+          <h2 class="section-title">💊 國內 5 大基礎常備藥赴日攜帶 SOP</h2>
+          <div class="table-scroll">
+            <table class="info-table">
+              <thead>
+                <tr><th>藥品類別</th><th>能否帶去日本？</th><th>現場防呆與打包重點</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1. 感冒藥</strong></td><td>可（留意成分）</td><td>務必保留原廠外盒與說明書，不可拆盒散裝；處方藥須備醫師證明（日本嚴管可待因成分）。</td></tr>
+                <tr><td><strong>2. 止痛藥</strong></td><td>可（留意成分）</td><td>保留原廠外盒與說明書；錠劑／膠囊放隨身或托運皆可。</td></tr>
+                <tr><td><strong>3. 腸胃藥</strong></td><td>可</td><td>保留原廠外盒與說明書；液體／凝膠隨身須單瓶 ≤100ml 並裝 1L 夾鏈袋。</td></tr>
+                <tr><td><strong>4. 過敏／暈車藥</strong></td><td>可</td><td>保留原廠外盒與說明書；處方藥另備醫師證明。</td></tr>
+                <tr><td><strong>5. OK 繃</strong></td><td>可</td><td>隨身或托運皆可；帶回台上限：一般 OK 繃 60 片、液體 OK 繃 4 條。</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="alert-box amber">
+            <span class="alert-title">🟠 回台攜帶上限補充</span>
+            非處方藥與日本新買藥妝合計每種最多 <strong>12 瓶（盒）</strong>、總數 <strong>≤36 瓶（盒）</strong>；處方藥無證明限 2 個月、有醫師證明至多 6 個月用量，僅限自用嚴禁轉售。
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom:12px;">
+          <h2 class="section-title">🧳 行李分裝總表與 12 月冬季精簡穿搭</h2>
+          <div class="table-scroll">
+            <table class="info-table">
+              <thead>
+                <tr><th>分類</th><th>✅ 隨身背包（嚴禁托運）</th><th>📦 托運行李箱（不可手提）</th><th>❌ 全面禁止</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>3C 與電池</strong></td><td>行動電源（最多 2 顆）、藍牙耳機（含充電盒）、手機、筆電、平板、相機</td><td>充電線、轉接頭；含鋰電池放托運須完全關機</td><td>＞160Wh 行動電源、不可拆電池無線電棒捲</td></tr>
+                <tr><td><strong>液體保養</strong></td><td>單瓶標示 ≤100ml，全數裝入 1 個 ≤1L 透明夾鏈袋</td><td>＞100ml 乳液、化妝水、洗髮精、牙膏（單瓶 ≤500ml，整箱 ≤2,000ml）</td><td>高壓易燃噴霧（防狼噴霧、殺蟲劑、瓦斯罐）</td></tr>
+                <tr><td><strong>刀具衣物</strong></td><td>刀刃 ≤6cm 不可拆剪刀；厚外套、圍巾直接穿身上</td><td>指甲剪、修眉刀、美工刀、折疊刀、刮鬍刀、折疊傘</td><td>防風／藍焰打火機、煙火</td></tr>
+                <tr><td><strong>證件金流</strong></td><td>護照正本、影本與 2 吋照片、實體信用卡、部分日圓現鈔</td><td>大額備用現鈔（貼身暗袋帶至飯店鎖起）；預留 30% 以上空箱</td><td>肉類及肉製品、蛋類、新鮮蔬果種子</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="alert-box sky">
+            <span class="alert-title">🧥 12 月精簡穿搭（2~3 天份輪流洗烘）＆ 住宿防呆</span>
+            福岡 12 月均溫 9.1°C（5.8°C–12.6°C）：防風羽絨外套 1 件（穿身上）、薄長袖／發熱衣 2~3 件、針織／刷毛上衣 2 件、長褲 2 件、內褲 3~4 件、襪子 3~4 雙、圍巾手套、防滑運動鞋。<br />
+            <strong>洗烘與插座</strong>：① 發熱衣與針織衫勿高溫強烘（改房內陰乾）；② 晚歸一進房先丟洗衣機；③ 暖氣乾燥可掛濕毛巾；④ 日本 100V A 型雙扁腳插座（手機筆電免變壓器）。
+          </div>
+          <button type="button" class="jump-sop-btn" style="background:linear-gradient(135deg,#312e81,#4f46e5);" onclick="openSopTab('jr')">
+            🚅 開啟 JR PASS 官網購票・換票・劃位完整流程圖 ➔
+          </button>
+        </section>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function renderDayPage(container, dayId) {
+      const stops = ITINERARIES[dayId] || [];
+
+      let html = `
+        <details class="ticket-legend">
+          <summary>
+            <span>🎟️ 車票色標圖例（點擊展開查看 9 種票種漸層顏色）</span>
+            <span>▾</span>
+          </summary>
+          <div class="legend-grid">
+            ${Object.values(TICKET_TYPES).map(t => `<span class="ticket-badge ${t.cls}">${t.label}</span>`).join('')}
+          </div>
+        </details>
+      `;
+
+      if (dayId === 'd1') {
+        html += `
+          <details class="collapsible-sop">
+            <summary>
+              <span>✈️ 桃園機場「第二航廈」報到・自助託運・e-Gate 出境 SOP</span>
+              <span>▾</span>
+            </summary>
+            <div class="sop-body">
+              <div class="sop-flow">
+                13:25–14:25 抵第二航廈 ➔ 看看板確認櫃檯 ➔ 報到＋掛行李（Bag Drop／自助託運機／人工）➔ 盯螢幕確認行李過 X 光機再離開 ➔ 隨身安檢 ➔ 第二航廈 e-Gate ➔ 起飛前 30 分至候機室
+              </div>
+              <ul class="sop-list">
+                <li><strong>第二航廈自助行李託運條件</strong>：限中華／華信／長榮／立榮／星宇（不含共掛班機），須起飛前 1 小時完成，長寬高總和 ≤158cm、最長邊 ≤70cm。</li>
+                <li><strong>第二航廈 e-Gate</strong>：可自助註冊＋通關二合一（人工註冊位於二航 3F 報到大廳 19 號櫃檯前，06:30–22:00）。</li>
+                <li><strong>託運防呆</strong>：核對登機證英文姓名，親眼確認行李通過 X 光機無異常再離開。</li>
+              </ul>
+            </div>
+          </details>
+        `;
+      }
+
+      html += `<div class="cards-grid two-col">`;
+
+      stops.forEach(stop => {
+        const saved = timeState[stop.id] || {};
+        const startVal = saved.start || stop.start;
+        const endVal = saved.end || stop.end;
+        const mins = calcMinutes(startVal, endVal);
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.mapQuery)}`;
+
+        const stopJpy = (stop.transJpy || 0) + (stop.actJpy || 0);
+        const costBadgeText = stopJpy > 0
+          ? `¥${fmtNum(stopJpy)}（約 NT$${fmtNum(jpyToTwd(stopJpy))}）`
+          : stop.costNote;
+
+        html += `
+          <article class="card">
+            <div class="card-top-tickets">
+              <div class="ticket-row">
+                ${stop.tickets.map(tk => {
+                  const info = TICKET_TYPES[tk];
+                  return info ? `<span class="ticket-badge ${info.cls}">${info.label}</span>` : '';
+                }).join('')}
+              </div>
+              <span class="card-cost-pill">💴 ${costBadgeText}</span>
+            </div>
+
+            <div class="time-nav-row">
+              <span class="time-pill">
+                <span>${startVal} – ${endVal}</span>
+                <span class="duration-tag">· ${formatDuration(mins)}</span>
+              </span>
+              <a class="nav-btn" href="${mapUrl}" target="_blank" rel="noopener noreferrer">📍 導航</a>
+            </div>
+
+            <div class="time-editor-row">
+              <span class="time-editor-label">調整時間：</span>
+              <input type="time" class="time-input" value="${startVal}" onchange="updateStopTime('${stop.id}', 'start', this.value)" aria-label="開始時間" />
+              <span>➔</span>
+              <input type="time" class="time-input" value="${endVal}" onchange="updateStopTime('${stop.id}', 'end', this.value)" aria-label="結束時間" />
+            </div>
+
+            <h3 class="stop-location">${stop.location}</h3>
+            <p class="stop-activity">${stop.activity}</p>
+            <div class="stop-transport-detail">🧭 ${stop.transport}</div>
+
+            <div class="alert-box ${stop.alertLevel}">
+              <span class="alert-title">${stop.alertTitle}</span>
+              ${stop.alertText}
+            </div>
+            ${stop.jumpSop ? `
+              <button type="button" class="jump-sop-btn" onclick="openSopTab('${stop.jumpSop}')">
+                🚨 立即開啟「福岡離境 6 步驟 SOP」作戰流程圖 ➔
+              </button>
+            ` : ''}
+          </article>
+        `;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    /* =========================================================
+       11. 三大彈窗渲染（重點：高度視覺化 4 大核心 SOP）
+       ========================================================= */
+    function renderFoodModal() {
+      document.getElementById('foodSubtabs').innerHTML = Object.entries(FOOD_DATA).map(([k, v]) => `
+        <button type="button" class="subtab-btn ${k === currentFoodTab ? 'active' : ''}" onclick="switchFoodTab('${k}')">${v.label}</button>
+      `).join('');
+
+      const cur = FOOD_DATA[currentFoodTab];
+      document.getElementById('foodModalBody').innerHTML = `
+        <div class="alert-box sky" style="margin-top:0;margin-bottom:12px;">${cur.tip}</div>
+        ${cur.items.map(item => `
+          <div class="food-card">
+            <div class="food-top">
+              <span class="food-name">${item.name}</span>
+              <a class="nav-btn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.q)}" target="_blank" rel="noopener noreferrer">📍 地圖</a>
+            </div>
+            <div class="food-meta">${item.meta}</div>
+            <div style="margin-bottom:4px;color:#0f172a;font-weight:600;">${item.desc}</div>
+            <div style="font-size:0.78rem;color:#9f1239;font-weight:700;">${item.warn}</div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function renderSopModal() {
+      const subtabs = [
+        { id: 'tax', label: '① 2026 免稅綁卡' },
+        { id: 'jr',  label: '② JR PASS 換票劃位' },
+        { id: 'fuk', label: '③ 福岡離境 SOP' },
+        { id: 'tw',  label: '④ 台灣入境上限' }
+      ];
+      document.getElementById('sopSubtabs').innerHTML = subtabs.map(t => `
+        <button type="button" class="subtab-btn ${t.id === currentSopTab ? 'active' : ''}" onclick="switchSopTab('${t.id}')">${t.label}</button>
+      `).join('');
+
+      const body = document.getElementById('sopModalBody');
+
+      if (currentSopTab === 'tax') {
+        body.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card accent"><div class="kpi-val">2026/11/1 起</div><div class="kpi-lbl">全面實施「先付後退」（無並行期）</div></div>
+            <div class="kpi-card"><div class="kpi-val">未稅 ≥ ¥5,000</div><div class="kpi-lbl">同店同日即可辦理</div></div>
+            <div class="kpi-card"><div class="kpi-val">3 大取消</div><div class="kpi-lbl">取消分類 / 50萬上限 / 密封袋</div></div>
+            <div class="kpi-card warn"><div class="kpi-val">90 天本人帶出</div><div class="kpi-lbl">已全面取消宅配「別送」</div></div>
+          </div>
+
+          <div class="sop-stage-title">🛍️ 階段 1：店內結帳防呆（3 步驟・可勾選）</div>
+          <div class="flow-timeline">
+            ${renderFlowStep('sop_tax_s1', '1', '🔴 分籃結帳紅線：要馬上吃／用的分開結帳！',
+              '無密封袋 <strong>≠</strong> 可先拆封！同一張免稅收據只要少一件或拆封，<strong>整張收據作廢無法退稅</strong>。樂敦 C3 眼藥水（13mL×2 瓶）帶回台放免稅單；若當晚要拆一瓶來點或吃零食，請分開結帳當一般含稅品。',
+              { badgeCls: 'red', danger: true })}
+            ${renderFlowStep('sop_tax_s2', '2', '💳 出示憑證並先支付「含稅全額」',
+              '結帳出示<strong>護照正本</strong>或<strong>現場連網開啟的 VJW 免稅 QR Code（截圖無效）</strong>，先支付含稅全額。')}
+            ${renderFlowStep('sop_tax_s3', '3', '🧾 留存紙本收據與高額商品序號登記',
+              '單件或單筆未稅達 <strong>¥100 萬以上</strong>（手錶／珠寶），確認店家額外登記型號與序號；妥善收好所有紙本退稅收據。')}
+          </div>
+
+          <div class="sop-stage-title">📱 階段 2：當晚回飯店掃碼綁卡（避開 10% 領現手續費）</div>
+          <div class="flow-timeline">
+            ${renderFlowStep('sop_tax_b1', '1', '📱 掃描收據上的 QR Code',
+              '進入退稅平台（Global Blue、Jprefund、J-TaxRefund、PIE VAT 等），<strong>不同退稅公司須各自註冊一次</strong>。')}
+            ${renderFlowStep('sop_tax_b2', '2', '🛂 填入護照資料註冊登入，核對消費明細',
+              '確認系統帶出的商店名稱、日期與金額無誤。')}
+            ${renderFlowStep('sop_tax_b3', '3', '💳 選擇「退回信用卡」輸入卡號與 CVV',
+              '<strong>收款卡不須與店內結帳刷同一張卡</strong>，可集中退回同一張常用卡。')}
+            ${renderFlowStep('sop_tax_b4', '4', '🚨 最易卡關雙地雷：幣別選 JPY ＋ OTP 驗證',
+              '① 入帳幣別務必選<strong>「日圓 (JPY)」</strong>，嚴禁選台幣（避免 DCC 匯差）！<br />② 完成 <strong>1 美元試刷 ＋ OTP 簡訊／網銀 App 驗證</strong>（台灣原門號出國前須開海外收簡訊，到日本只關行動數據、不接來電）。',
+              { badgeCls: 'red', danger: true })}
+            ${renderFlowStep('sop_tax_b5', '5', '📂 保留收據至確認入帳為止',
+              '12/21 福岡機場過海關機台亮綠燈後約 <strong>1–2 週內入帳</strong>；確認信用卡帳單收到退款前絕不丟棄紙本收據與申請編號。',
+              { badgeCls: 'green' })}
+          </div>
+        `;
+      } else if (currentSopTab === 'jr') {
+        body.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card accent"><div class="kpi-val">¥14,000（約 NT$${fmtNum(jpyToTwd(14000))}）</div><div class="kpi-lbl">官網 Online Booking 優惠（省 ¥1,000）</div></div>
+            <div class="kpi-card"><div class="kpi-val">現省 ＞ ¥2,960</div><div class="kpi-lbl">Day 3 小倉＋Day 4 熊本單買至少 ¥16,960</div></div>
+            <div class="kpi-card"><div class="kpi-val">免費 6 次指定席</div><div class="kpi-lbl">啟用日 12/19–12/21（比 5 日券省 ¥2,000）</div></div>
+            <div class="kpi-card warn"><div class="kpi-val">嚴禁山陽新幹線</div><div class="kpi-lbl">博多⇄小倉請搭特急音速號 Sonic</div></div>
+          </div>
+
+          <div class="alert-box red" style="margin-top:0;margin-bottom:12px;">
+            <span class="alert-title">🚨 JR PASS 搭車 4 大防呆紅線看板</span>
+            ① 博多⇄小倉<strong>絕對不可搭「山陽新幹線」</strong>（JR 西日本營運），改搭特急音速號 Sonic（過小倉站後行進方向會反轉）；<br />
+            ② 不可用「在來線與新幹線轉乘檢票口內」的售票機取票，務必<strong>進閘門前於大廳完成</strong>；<br />
+            ③ 不可搭福岡地鐵、西鐵電車、熊本市電與一般公車；<br />
+            ④ 搭車期間<strong>護照正本</strong>須隨身攜帶備查。
+          </div>
+
+          <div class="sop-stage-title">💻 階段 1：出發前官網購票 6 步驟（1 個月前 10:00 開放）</div>
+          <div class="flow-timeline">
+            ${renderFlowStep('sop_jr_b1', '1', '進入官網切「繁體字」➔「鐵路周遊券購買」',
+              'JR KYUSHU RAIL PASS Online Booking（即時受理 05:30–23:00；23:00–05:30 隔日清晨寄發結果），同意條款。')}
+            ${renderFlowStep('sop_jr_b2', '2', '輸入 Email 點「登記」➔ 收信點網址',
+              '至信箱點擊全英文確認信中的網址繼續。')}
+            ${renderFlowStep('sop_jr_b3', '3', '指定啟用日 2026/12/19 與票種',
+              '選「北部九州版 3 日券（12/19–12/21）」及人數（最多合計 7 名，最晚須於開始日當天領票）。')}
+            ${renderFlowStep('sop_jr_b4', '4', '依護照填寫英文姓名、生日、國家、護照號碼',
+              '購買者必須是<strong>信用卡持卡人本人且必須是實際使用者</strong>。')}
+            ${renderFlowStep('sop_jr_b5', '5', '🚨 結帳紅線：限用本人實體信用卡',
+              '<strong>嚴禁使用無實體卡之虛擬卡或手機支付</strong>（否則到日本無法領票）；結帳跳轉時勿按瀏覽器「返回」鍵！',
+              { badgeCls: 'red', danger: true })}
+            ${renderFlowStep('sop_jr_b6', '6', '存好英文版 e-Ticket 並跳過官網付費劃位',
+              '取得 K 開頭 15 位數 KRP 編號 ➔ 點「前往列印電子票券」存 PDF 或列印（含 QR 碼與 KRP，不可只拿通知信）。<strong>跳過官網付費劃位</strong>（須加價 ¥840–1,500/席）。')}
+          </div>
+
+          <div class="sop-stage-title">🎫 階段 2：12/19 博多站現場換券（必備 3 寶核對卡）</div>
+          <div class="alert-box amber" style="margin-top:0;margin-bottom:10px;">
+            <span class="alert-title">📍 換票地點：JR 博多站 1F 大廳「🔴 紅色 JR 九州綠色窗口 (みどりの窓口)」</span>
+            營業 07:00–22:00；博多同時有 JR 九州與 JR 西日本窗口，<strong>認明紅色標誌勿跑錯</strong>，大站排隊請預留緩衝。
+          </div>
+          <div class="flow-timeline">
+            ${renderFlowStep('sop_jr_e1', '✓', '必備 3 樣（少一樣都領不到）',
+              '① 所有使用者<strong>護照正本</strong>（全體本人須到場）<br />② <strong>英文電子票（e-Ticket）</strong><br />③ 官網結帳用<strong>本人實體信用卡</strong>（換卡請帶舊卡備查）。指定啟用日 12/19–12/21。',
+              { badgeCls: 'green' })}
+          </div>
+
+          <div class="sop-stage-title">🖥️ 階段 3：現場劃位 3 種方法</div>
+          <details class="collapsible-sop" open>
+            <summary><span>⭐ 方法 A（最推薦）：綠色指定座席售票機 9 步驟（一次最多放 4 張券）</span><span>▾</span></summary>
+            <div class="sop-body">
+              <ol class="sop-list" style="margin-top:0;">
+                <li>右上角切換<strong>「繁體中文」</strong></li>
+                <li>點選<strong>「使用回數票預訂指定座席」</strong></li>
+                <li>插入紙本 JR PASS 按<strong>「插入完畢」</strong></li>
+                <li>英文輸入起訖站（不含「-」與空格：<code>HAKATA</code>、<code>KOKURA</code>、<code>KUMAMOTO</code>）</li>
+                <li>設定日期、24 小時制時間與人數，按「檢索」</li>
+                <li>選擇目標列車</li>
+                <li>選綠色 ○ 普通車廂禁菸席<strong>「普通座席」</strong>（帶 160cm 以上大行李搭九州新幹線改選「附帶特大行李放置處座位」）</li>
+                <li>選靠窗／靠走道或座位表挑位</li>
+                <li>按「確認」並<strong>同時取回「JR PASS ＋ 指定座席券」共 2 張票</strong>（按錯按左下「取消」退卡找站務員）</li>
+              </ol>
+            </div>
+          </details>
+          <details class="collapsible-sop">
+            <summary><span>方法 B：人工綠色窗口劃位</span><span>▾</span></summary>
+            <div class="sop-body">預先填妥《周遊券指定席申請表》（勾選一般車廂、北部九州、3 天，正楷寫起訖站與時間）連同護照與 PASS 交給櫃檯。</div>
+          </details>
+          <details class="collapsible-sop">
+            <summary><span>方法 C：官網付費線上劃位（旺季搶由布院之森備用，¥1,000–1,500/席）</span><span>▾</span></summary>
+            <div class="sop-body">乘車日 1 個月前日本時間 10:00 開放（23:00–05:30 座位表無法使用）。點官網「指定座位預約」➔ 同 Email 登記收 3 小時臨時密碼信 ➔ 填 KRP、eMCO 姓名與新密碼登入（「旅行社名稱」勿選，僅 NTA/KLOOK MCO 才選）➔ 本人實體卡付費 ➔ 綠色窗口出示原卡、確認資料與 PASS 領票。</div>
+          </details>
+        `;
+      } else if (currentSopTab === 'fuk') {
+        body.innerHTML = `
+          <div class="strip-flow">
+            <span class="strip-node">⏰ 16:35 鬧鐘</span><span>➔</span>
+            <span class="strip-node">🚌 16:45 博多出發</span><span>➔</span>
+            <span class="strip-node hot">🚨 17:35 前抵 3F</span><span>➔</span>
+            <span class="strip-node">⏰ 19:55 起飛前40分</span><span>➔</span>
+            <span class="strip-node">🚪 20:05 抵登機門</span><span>➔</span>
+            <span class="strip-node">✈️ 20:35 起飛（22:20抵台）</span>
+          </div>
+
+          <div class="alert-box red" style="margin-top:0;margin-bottom:12px;">
+            <span class="alert-title">🚨 不可逆順序紅線：先掃海關退稅機台，再托運行李！</span>
+            完成海關確認前若先把免稅品托運，將<strong>直接喪失退稅資格且不得要求取回行李</strong>！
+          </div>
+
+          <div class="sop-stage-title">✈️ 福岡機場國際線 3F 6 步驟作戰流程（可逐項勾選）</div>
+          <div class="flow-timeline">
+            ${renderFlowStep('sop_fuk_1', '1', '🚨 托運前先辦「海關退稅確認」（17:35 前）',
+              '推著行李至 <strong>3F 南側 J～M 櫃台前 <code>CUSTOMS TAX REFUND</code> 機台</strong>（06:00–21:00）按 START 掃護照（約 10 秒出結果）；或連專屬 Wi-Fi <code>Customs_WiFi_For_TaxRefund</code>（密碼 <code>jcustoms</code>）用 VJW 線上確認。',
+              { badgeCls: 'red', danger: true })}
+            <div class="branch-grid" style="margin-left:12px;margin-bottom:12px;">
+              <div class="branch-card green">
+                <strong>🟢 亮綠燈（免開箱通過）</strong><br />
+                綁定信用卡退稅者至此流程結束！直接進入 STEP 2 封箱。
+              </div>
+              <div class="branch-card red">
+                <strong>🔴 亮紅燈（須受檢）</strong><br />
+                帶護照、紙本收據與<strong>完整未拆封免稅品</strong>至海關檢查區查驗。
+              </div>
+            </div>
+            ${renderFlowStep('sop_fuk_2', '2', '🧳 現場分裝封箱 ＆ 清空日圓硬幣',
+              '<strong>放托運</strong>：亮綠燈後的樂敦 C3 眼藥水（13mL×2 瓶直接托運最省事）、＞100ml 液體（單瓶 ≤500ml，整箱 ≤2,000ml）、尖銳物裝箱上鎖。<br /><strong>留隨身</strong>：行動電源（最多 2 顆、單獨夾鏈袋）、藍牙耳機、護照、退稅紙本收據。<br />🪙 日圓硬幣盡量花完或儲進 IC 卡。')}
+            ${renderFlowStep('sop_fuk_3', '3', '✈️ 航空櫃檯「報到 ＋ 托運行李」',
+              '核對登機證英文姓名與目的地、收好托運存根 ➔ 🔴 <strong>親眼盯著螢幕確認行李通過 X 光機無異常再離開！</strong>')}
+            ${renderFlowStep('sop_fuk_4', '4', '🛡️ 隨身安檢 ➔ 出境審查',
+              '倒空水壺；取出行動電源、藍牙耳機、筆電／平板、1L 透明液體夾鏈袋（眼藥水若隨身須放此袋）➔ 走人臉辨識自動通關或人工櫃檯。')}
+            ${renderFlowStep('sop_fuk_5', '5', '💴 （僅選現金退稅者）3F Cash Japan 領現',
+              '機台 06:00–21:00 ／ 人工 07:00–21:00（限 Global Blue、J-TaxRefund、JPrefund 收據，扣 10% 手續費）。')}
+            ${renderFlowStep('sop_fuk_6', '6', '🛍️ 逛大 4 倍的 3F 免稅區 ➔ 登機',
+              '直接免稅價結帳；設「起飛前 40 分鐘（19:55）」鬧鐘，起飛前 30 分鐘抵達登機門；機上行動電源放腳邊可視處、全程禁用禁充。',
+              { badgeCls: 'green' })}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="strip-flow">
+            <span class="strip-node">🧳 領行李</span><span>➔</span>
+            <span class="strip-node">① 疾管署</span><span>➔</span>
+            <span class="strip-node">② 移民署</span><span>➔</span>
+            <span class="strip-node">③ 防檢署</span><span>➔</span>
+            <span class="strip-node hot">④ 海關紅綠線通關</span>
+          </div>
+
+          <div class="branch-grid" style="margin-top:0;margin-bottom:14px;">
+            <div class="branch-card red">
+              <strong>🥩 絕對禁帶：任何肉類與肉製品</strong><br />
+              肉乾、肉鬆、香腸、含實體肉塊泡麵調理包全面禁帶！未申報豬肉製品<strong>初犯罰 NT$20 萬、再犯罰 NT$100 萬</strong>。<br />
+              💡 補救法：過關前丟「農畜產品棄置箱」或走紅線主動交出免罰。（✅ 明太子、鮭魚卵等水產加工品可帶）
+            </div>
+            <div class="branch-card red">
+              <strong>🚭 絕對禁帶：電子煙與加熱菸</strong><br />
+              無論自用或代購，全面禁止攜帶入境台灣，違者依法重罰！
+            </div>
+          </div>
+
+          <div class="sop-stage-title">📊 台灣入境免申報／免稅上限視覺總表</div>
+          <div class="limit-grid">
+            <div class="limit-card">
+              <div class="limit-top"><span class="limit-cat">🛍️ 一般戰利品（含 3C）</span><span class="limit-num">總價值 NT$35,000 以下</span></div>
+              <div style="font-size:0.78rem;color:#475569;">含 Wi-Fi／藍牙之 3C 自用限 5 部以內免 NCC 許可。</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-top"><span class="limit-cat">💊 非處方藥／保健品／美妝</span><span class="limit-num">每種 ≤12 瓶｜合計 ≤36 瓶</span></div>
+              <div style="font-size:0.78rem;color:#475569;">樂敦 C3 買 2 瓶完全安全；僅限個人自用，嚴禁轉售。</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-top"><span class="limit-cat">🩹 處方藥／隱形眼鏡／OK 繃</span><span class="limit-num">日拋 60 片｜液體 OK 繃 4 條</span></div>
+              <div style="font-size:0.78rem;color:#475569;">處方藥無證明限 2 個月、有證明至多 6 個月；隱眼限 1 品牌最多 2 度數（單度 60 片）；一般 OK 繃 60 片。</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-top"><span class="limit-cat">🍶 免稅菸酒</span><span class="limit-num">酒 1.5L｜捲菸 200 支（1 條）</span></div>
+              <div style="font-size:0.78rem;color:#475569;">酒類不限瓶數（須滿 18 歲）；超量未申報沒入並裁罰。</div>
+            </div>
+            <div class="limit-card">
+              <div class="limit-top"><span class="limit-cat">💵 現金限額</span><span class="limit-num">USD 1 萬 / TWD 10 萬 / RMB 2 萬</span></div>
+              <div style="font-size:0.78rem;color:#475569;">超過限額須走紅線主動申報。</div>
+            </div>
+          </div>
+
+          <div class="sop-stage-title">🚦 紅綠線二選一防呆決策</div>
+          <div class="branch-grid">
+            <div class="branch-card green">
+              <strong>🟢 走綠線（免申報通道）</strong><br />
+              全部戰利品、藥妝、菸酒與現金皆低於上述上限，且完全無禁帶品。
+            </div>
+            <div class="branch-card red">
+              <strong>🔴 走紅線（主動申報通道）</strong><br />
+              有任何超額、不確定規定，或懷疑誤帶肉製品 ➔ 主動申報即可免罰！
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderSosModal() {
+      const subtabs = [
+        { id: 'pointing', label: '🗣️ 日語指認卡' },
+        { id: 'coupons',  label: '🏷️ 優惠券速查' },
+        { id: 'sos',      label: '📞 緊急聯絡/防盜' }
+      ];
+      document.getElementById('sosSubtabs').innerHTML = subtabs.map(t => `
+        <button type="button" class="subtab-btn ${t.id === currentSosTab ? 'active' : ''}" onclick="switchSosTab('${t.id}')">${t.label}</button>
+      `).join('');
+
+      const body = document.getElementById('sosModalBody');
+      if (currentSosTab === 'pointing') {
+        body.innerHTML = `
+          <div class="alert-box sky" style="margin-top:0;margin-bottom:10px;">
+            點擊下方任一張卡片可<strong>全螢幕超清晰放大</strong>，直接拿給日本店員或海關人員閱讀！
+          </div>
+          ${POINTING_CARDS.map((c, idx) => `
+            <div class="point-card" onclick="openPointZoom(${idx})">
+              <div class="point-card-jp">${c.jp}</div>
+              <div class="point-card-en">${c.en}</div>
+              <div class="point-card-zh">
+                <span>${c.zh}</span>
+                <span style="color:#38bdf8;font-weight:800;">🔍 點擊放大</span>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else if (currentSosTab === 'coupons') {
+        body.innerHTML = `
+          <div class="coupon-item"><strong>SUGI 藥局（Day 2 24H）</strong>：免稅＋最高 8% OFF（未稅滿 1/3/5 萬再折 4/6/8%）。</div>
+          <div class="coupon-item"><strong>大賀藥局（Day 3 博多口，21:00 關）</strong>：免稅後再 5% 折扣（每滿未稅 1 萬折 500）。</div>
+          <div class="coupon-item"><strong>唐吉訶德（24H 中洲店／福岡本店）</strong>：免稅 10%＋最高 7%（🚨 須現場連網開啟，截圖無效）。</div>
+          <div class="coupon-item"><strong>博多阪急（Day 4）</strong>：外國人 5% 券須 1F／M3F 登錄（買服飾精品可用，不適用食品、餐廳、特價品）。</div>
+          <div class="coupon-item"><strong>Bic Camera</strong>：最高 83 折。</div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="sos-grid">
+            <a class="sos-link" href="tel:110">日本警察<span class="sos-num">110</span></a>
+            <a class="sos-link" href="tel:119">救護／消防<span class="sos-num">119</span></a>
+            <a class="sos-link" href="tel:05038162787">觀光客中文 24H 熱線<span class="sos-num">050-3816-2787</span></a>
+            <a class="sos-link" href="tel:+886223432888">台灣外交部緊急專線<span class="sos-num">+886-2-2343-2888</span></a>
+          </div>
+          <div class="alert-box sky" style="margin-top:0;">
+            <strong>KLOOK 宮崎團信箱</strong>：<code>fit-fukuoka@jph.co.jp</code>（憑證 KHN812970）<br /><br />
+            <strong>💳 單卡遺失／防盜保護原則</strong>：未開通海外提款，日常皮夾只放當日現金與一張卡，手機綁好 Apple Pay / Google Pay，大額日圓鎖在飯店保險箱或上鎖行李箱。
+          </div>
+        `;
+      }
+    }
+
+    function openPointZoom(idx) {
+      const c = POINTING_CARDS[idx];
+      document.getElementById('pointZoomContent').innerHTML = `
+        <div class="fullscreen-jp">${c.jp}</div>
+        <div class="fullscreen-en">${c.en}</div>
+        <div class="fullscreen-zh">${c.zh}</div>
+        <button type="button" class="btn-subtle" style="padding:10px 24px;font-size:0.9rem;" onclick="closeModal('pointZoomModal')">關閉放大卡</button>
+      `;
+      openModal('pointZoomModal');
+    }
+
+    /* =========================================================
+       12. 互動事件與初始化
+       ========================================================= */
+    function switchTab(id) {
+      currentTab = id;
+      const tabObj = TABS.find(t => t.id === id);
+      applyTheme(tabObj);
+      renderTabs();
+      renderDashboard();
+      renderMain();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchFoodTab(id) { currentFoodTab = id; renderFoodModal(); }
+    function switchSopTab(id)  { currentSopTab = id;  renderSopModal(); }
+    function switchSosTab(id)  { currentSosTab = id;  renderSosModal(); }
+
+    function openSopTab(tabId) {
+      currentSopTab = tabId;
+      openModal('sopModal');
+    }
+
+    function stepRate(delta) {
+      fxRate = Math.min(0.5, Math.max(0.1, +(fxRate + delta).toFixed(3)));
+      saveJSON(KEY_RATE, fxRate);
+      renderDashboard();
+      if (currentTab !== 'prep') renderMain();
+    }
+
+    function setRate(val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num >= 0.1 && num <= 0.5) {
+        fxRate = +num.toFixed(3);
+        saveJSON(KEY_RATE, fxRate);
+        renderDashboard();
+        if (currentTab !== 'prep') renderMain();
+      } else {
+        renderDashboard();
+      }
+    }
+
+    function toggleCheck(id) {
+      checkState[id] = !checkState[id];
+      saveJSON(KEY_CHECKS, checkState);
+      renderMain();
+    }
+
+    function toggleSopCheck(id) {
+      checkState[id] = !checkState[id];
+      saveJSON(KEY_CHECKS, checkState);
+      renderSopModal();
+    }
+
+    function updateStopTime(stopId, field, value) {
+      if (!value) return;
+      if (!timeState[stopId]) timeState[stopId] = {};
+      timeState[stopId][field] = value;
+      saveJSON(KEY_TIMES, timeState);
+      renderMain();
+    }
+
+    function openModal(id) {
+      if (id === 'foodModal') renderFoodModal();
+      if (id === 'sopModal')  renderSopModal();
+      if (id === 'sosModal')  renderSosModal();
+      document.getElementById(id).classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (!document.querySelector('.modal-backdrop.open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    function executeReset() {
+      checkState = {};
+      timeState = {};
+      fxRate = DEFAULT_RATE;
+      try {
+        localStorage.removeItem(KEY_CHECKS);
+        localStorage.removeItem(KEY_TIMES);
+        localStorage.removeItem(KEY_RATE);
+      } catch (e) {}
+      closeModal('confirmModal');
+      renderDashboard();
+      renderMain();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(TABS[0]);
+      renderTabs();
+      renderDashboard();
+      renderMain();
+    });
+  </script>
+</body>
+</html>
